@@ -80,7 +80,7 @@
 // неравномерно — один отдавал новый файл, другой старый, и сброс кэша
 // вручную (Purge Everything) требовался после КАЖДОГО деплоя. С версией в
 // адресе новый файл — это новый URL: он доезжает до людей сразу.
-const ASSET_VERSION = '405';
+const ASSET_VERSION = '406';
 
 const CACHE_NAME = `mastera-landing-v${ASSET_VERSION}`;
 
@@ -136,6 +136,15 @@ self.addEventListener('fetch', (event) => {
 
   // Только собственные запросы
   if (url.origin !== self.location.origin) return;
+
+  // ⚠️ Шлюз тегов Google (/metrics) — МИМО кеша и мимо service worker.
+  // Включён 01.12.2026: аналитика грузится и отправляется через свой
+  // домен, а не через googletagmanager.com. Раньше эти запросы уходили
+  // на ЧУЖОЙ origin и отсекались проверкой выше. Теперь origin свой, и
+  // без этого исключения они попали бы в ветку «Статика — Cache First»:
+  // браузер отдавал бы закешированный ответ вместо отправки события,
+  // события перестали бы доходить, а в кеше копился бы мусор.
+  if (url.pathname.startsWith('/metrics')) return;
 
   // HTML-страницы — Network First (свежий контент важнее)
   if (request.headers.get('accept') && request.headers.get('accept').includes('text/html')) {

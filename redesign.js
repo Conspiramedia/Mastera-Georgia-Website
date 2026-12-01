@@ -626,8 +626,27 @@
     };
 
     function clientBotUrl() {
-        return 'https://t.me/' + (CLIENT_BOTS[LANG] || CLIENT_BOTS.ru) +
-               '?start=site_' + (LANG === 'ge' ? 'ka' : LANG);
+        /* Параметр start= у Telegram ОДИН на всех, второй дописать нельзя:
+           ссылка станет нерабочей. Поэтому канал привлечения уезжает в тот
+           же ключ через дефис: site_ru-paid.
+
+           Бот читает его как «site_<язык>[-<канал>]» — язык на прежнем
+           месте, старые ссылки без канала работают как раньше.
+
+           ⚠️ getVisitSource() живёт в script.js, а он подключён ПОСЛЕ
+           этого файла. Футер строится в init() на DOMContentLoaded, когда
+           оба файла с defer уже исполнены, — поэтому функция здесь есть.
+           Проверка на всякий случай: если script.js не загрузился, ссылка
+           просто останется без канала, а не сломается. */
+        var url = 'https://t.me/' + (CLIENT_BOTS[LANG] || CLIENT_BOTS.ru) +
+                  '?start=site_' + (LANG === 'ge' ? 'ka' : LANG);
+        try {
+            if (typeof getVisitSource === 'function') {
+                var src = getVisitSource();
+                if (src) url += '-' + src;
+            }
+        } catch (e) { /* канал не определился — ссылка остаётся рабочей */ }
+        return url;
     }
 
     function svg(name, cls) {

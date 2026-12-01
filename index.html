@@ -33,7 +33,7 @@
   <!-- Open Graph -->
   <meta property="og:title" content="Mastera.ge — Сервис подбора мастеров в Грузии">
   <meta property="og:description" content="Mastera.ge — сервис подбора проверенных мастеров в Тбилиси и Батуми. Сантехника, электрика, ремонт, сборка мебели.">
-  <meta property="og:image" content="https://mastera.ge/image/og-preview-ru.jpg?v=406">
+  <meta property="og:image" content="https://mastera.ge/image/og-preview-ru.jpg?v=407">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:type" content="website">
@@ -44,7 +44,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Мастера Грузии — Сантехник, Электрик, Ремонт любой сложности">
   <meta name="twitter:description" content="Сервис подбора мастеров в Тбилиси. Сантехника, электрика, мастер на все руки, мелкий ремонт. Отклик за 60 минут.">
-  <meta name="twitter:image" content="https://mastera.ge/image/og-preview-ru.jpg?v=406">
+  <meta name="twitter:image" content="https://mastera.ge/image/og-preview-ru.jpg?v=407">
 
   <!-- Favicon -->
   <link rel="icon" type="image/svg+xml" href="/image/favicon.svg">
@@ -77,7 +77,9 @@
       gtag('config', 'G-7SLML317LT');
       var s = document.createElement('script');
       s.async = true;
-      s.src = 'https://www.googletagmanager.com/gtag/js?id=G-7SLML317LT';
+      // Шлюз тегов Google через Cloudflare (включён 01.12.2026).
+      // Путь относительный — см. комментарий в языковых разделах.
+      s.src = '/metrics/gtag/js?id=G-7SLML317LT';
       document.head.appendChild(s);
     })();
   </script>

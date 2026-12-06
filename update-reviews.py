@@ -209,7 +209,14 @@ def main():
 
     print()
     print("Проверьте diff и отправьте одной пачкой:")
-    print("  git add -u redesign.js sw.js ru en ge")
+    # ВАЖНО: именно `git add -u` без списка файлов. Перечисление путей здесь
+    # уже дважды приводило к тому, что script.js и корневой index.html
+    # оставались незакоммиченными: bump-version.py правит sw.js, script.js
+    # И ВСЕ html (включая корневой), а в списке их не было. Рассогласование
+    # версий опасно — service worker отдаёт странице одну копию файла,
+    # а в кэш кладёт другую. `-u` берёт все изменённые отслеживаемые файлы
+    # и ничего нового не добавляет, поэтому запрет на `git add .` не нарушен.
+    print("  git add -u")
     print(f'  git commit -m "Отзывы Google: {new_count}, рейтинг {new_comma}"')
     print("  git push origin main")
 

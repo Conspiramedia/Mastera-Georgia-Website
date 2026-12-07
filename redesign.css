@@ -7008,3 +7008,156 @@ html[lang="ka"] .final-cta__actions .button {
         flex: 1 1 100%;
     }
 }
+
+/* ============================================================
+   ОКНО ПРИ УХОДЕ СО СТРАНИЦЫ (.exit-offer)
+   ============================================================
+   Ловит момент, когда курсор идёт к крестику вкладки, и предлагает
+   связаться через мессенджер. Две кнопки вместо формы: по данным GA4
+   за 21.11–06.12 через WhatsApp и Telegram приходит 70% обращений,
+   через форму — 20%. Просить заполнять поля там, где люди жмут
+   кнопки, незачем.
+
+   Скидку и таймер обратного отсчёта сознательно НЕ делаем: у нас
+   срочная услуга и минимальный выезд 70 ₾, искусственная спешка
+   в ситуации «течёт труба» только раздражает. Предложение — скорость
+   отклика, она же наше настоящее преимущество.
+
+   На мобильных окно не показывается: там нет курсора и события
+   mouseout не происходит. Это ограничение приёма, а не недоработка.
+   ============================================================ */
+
+.exit-offer {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(11, 31, 68, 0.72);
+    backdrop-filter: blur(4px);
+}
+
+.exit-offer.is-open {
+    display: flex;
+    animation: exitOfferFade 0.22s ease;
+}
+
+@keyframes exitOfferFade {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+}
+
+.exit-offer__box {
+    position: relative;
+    width: 100%;
+    max-width: 440px;
+    padding: 36px 32px 30px;
+    border-radius: 22px;
+    background: var(--white, #fff);
+    box-shadow: 0 24px 60px rgba(11, 31, 68, 0.32);
+    text-align: center;
+    animation: exitOfferRise 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes exitOfferRise {
+    from { transform: translateY(18px); opacity: 0; }
+    to   { transform: translateY(0);    opacity: 1; }
+}
+
+/* Крестик: 44×44 — минимальная площадь, по которой уверенно попадают
+   и мышью, и пальцем. Меньше делать нельзя, иначе окно превращается
+   в ловушку. */
+.exit-offer__close {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    width: 44px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: #8798ad;
+    font-size: 26px;
+    line-height: 1;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+}
+
+.exit-offer__close:hover,
+.exit-offer__close:focus-visible {
+    background: #eef2f7;
+    color: #0b1f44;
+}
+
+.exit-offer__title {
+    margin: 0 0 10px;
+    font-size: 1.44rem;
+    line-height: 1.25;
+    font-weight: 760;
+    color: #0b1f44;
+}
+
+.exit-offer__text {
+    margin: 0 0 22px;
+    font-size: 0.97rem;
+    line-height: 1.55;
+    color: #5b6b82;
+}
+
+.exit-offer__actions {
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+}
+
+.exit-offer__btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 15px 18px;
+    border-radius: 14px;
+    font-size: 1.02rem;
+    font-weight: 640;
+    text-decoration: none;
+    transition: transform 0.15s, box-shadow 0.15s, filter 0.15s;
+}
+
+.exit-offer__btn:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.04);
+}
+
+.exit-offer__btn svg {
+    width: 21px;
+    height: 21px;
+    flex: 0 0 auto;
+}
+
+.exit-offer__btn--whatsapp {
+    background: #25d366;
+    color: #fff;
+    box-shadow: 0 8px 22px rgba(37, 211, 102, 0.34);
+}
+
+.exit-offer__btn--telegram {
+    background: #2aabee;
+    color: #fff;
+    box-shadow: 0 8px 22px rgba(42, 171, 238, 0.34);
+}
+
+.exit-offer__note {
+    margin: 18px 0 0;
+    font-size: 0.84rem;
+    color: #8798ad;
+}
+
+@media (max-width: 520px) {
+    .exit-offer__box { padding: 32px 22px 26px; }
+    .exit-offer__title { font-size: 1.28rem; }
+}

@@ -202,7 +202,7 @@ const i18n = {
 // Нужна, чтобы проверить, какой файл реально исполняется у посетителя:
 // в консоли `MASTERA_VERSION` отвечает сразу, без сверки размеров и дат.
 // Поднимается скриптом bump-version.py вместе с остальными местами.
-const MASTERA_VERSION = '418';
+const MASTERA_VERSION = '419';
 window.MASTERA_VERSION = MASTERA_VERSION;
 
 // Личный чат владельца сервиса: сюда ведут кнопки «Написать в Telegram»
@@ -268,6 +268,8 @@ document.addEventListener('DOMContentLoaded', () => {
     initModalForms();
     initClientLeadFormTracking();
     initHeroQuickForm();
+    // Окно при уходе со страницы — последнее предложение связаться.
+    initExitOffer();
     initClientPhotoUpload();
     initClientDistrictOptions();
     initClientUrgentOption();
@@ -3111,3 +3113,162 @@ if (document.readyState === 'complete') {
         }
     }, { capture: true, passive: true });
 })();
+
+// ============================================================
+// ОКНО ПРИ УХОДЕ СО СТРАНИЦЫ (exit intent)
+// ============================================================
+//
+// Курсор пошёл к верхней кромке окна — человек целится в крестик
+// вкладки или в адресную строку. Показываем последнее предложение
+// связаться. Приём подсмотрен на peretyazhka-aurora.ru, но наполнение
+// другое, и вот почему.
+//
+// ❌ Скидки и таймера обратного отсчёта здесь НЕТ. У Авроры перетяжка
+//    дивана стоит тысячи рублей, и 5% — ощутимая сумма. У нас
+//    минимальный выезд 70 ₾, пять процентов от него 3,5 ₾: предлагать
+//    такое несерьёзно. Искусственная спешка «успейте за 10 минут»
+//    в ситуации «течёт труба» раздражает, а не подталкивает.
+//
+// ✅ Вместо формы — две кнопки мессенджеров. GA4 за 21.11–06.12,
+//    140 ключевых событий: WhatsApp 56 (42%), Telegram 37 (28%),
+//    форма 21 (16%), телефон 17 (13%). Через кнопки приходит 70%
+//    обращений, через форму 20% — просить заполнять поля там, где
+//    люди жмут кнопки, значит терять их.
+//
+// Ссылки берём у buildContactLinks(): там уже собран предзаполненный
+// текст WhatsApp с услугой, районом и городом страницы, и учтён язык.
+// Дублировать эту логику нельзя — разойдётся при первой же правке.
+//
+// ⚠️ На мобильных окно не показывается: нет курсора — нет mouseout.
+//    Это ограничение самого приёма. Трафик там ловят кнопки на
+//    странице, они никуда не делись.
+//
+// Показываем ОДИН раз за сессию (sessionStorage). Повторное окно у
+// того, кто его уже закрыл, — худшее, что можно сделать с человеком,
+// который и так собрался уходить.
+function initExitOffer() {
+    // Окно не рисуем в разметке 49 страниц: один и тот же HTML, вставленный
+    // 147 раз (ru/en/ge), пришлось бы править в 147 местах. Собираем из JS.
+    if (document.querySelector('.exit-offer')) return;
+
+    // Не мешаем тем, кто уже оставил заявку: после отправки формы
+    // событие mastera:lead-sent ставит тот же флаг (см. ниже).
+    let shown = false;
+    try {
+        shown = sessionStorage.getItem('exitOfferShown') === 'true';
+    } catch (e) {
+        // Приватный режим: sessionStorage недоступен. Показываем окно один
+        // раз за загрузку страницы — флаг останется в переменной.
+        shown = false;
+    }
+
+    const links = buildContactLinks();
+    const lang  = links.lang;
+
+    const texts = ({
+        ru: {
+            title: 'Подождите — мастер ответит за 60 минут',
+            text:  'Опишите задачу в мессенджере: подберём мастера, назовём цену до начала работ. Оплата после выполнения.',
+            note:  'Подбор мастера бесплатный',
+            close: 'Закрыть'
+        },
+        en: {
+            title: 'Wait — a master replies within 60 minutes',
+            text:  'Describe your task in a messenger: we will find a master and name the price before the work starts. You pay after the job is done.',
+            note:  'Finding a master is free',
+            close: 'Close'
+        },
+        ka: {
+            title: 'მოიცადეთ — ხელოსანი უპასუხებს 60 წუთში',
+            text:  'აღწერეთ ამოცანა მესენჯერში: შევარჩევთ ხელოსანს და ფასს სამუშაოს დაწყებამდე გეტყვით. გადახდა სამუშაოს შესრულების შემდეგ.',
+            note:  'ხელოსნის შერჩევა უფასოა',
+            close: 'დახურვა'
+        }
+    })[lang] || null;
+    if (!texts) return;
+
+    const box = document.createElement('div');
+    box.className = 'exit-offer';
+    box.setAttribute('role', 'dialog');
+    box.setAttribute('aria-modal', 'true');
+    box.setAttribute('aria-label', texts.title);
+    box.innerHTML =
+        '<div class="exit-offer__box">' +
+            '<button type="button" class="exit-offer__close" aria-label="' + texts.close + '">&times;</button>' +
+            '<h2 class="exit-offer__title">' + texts.title + '</h2>' +
+            '<p class="exit-offer__text">' + texts.text + '</p>' +
+            '<div class="exit-offer__actions">' +
+                '<a class="exit-offer__btn exit-offer__btn--whatsapp" href="' + links.waHref + '" target="_blank" rel="noopener" data-exit-offer="whatsapp">' +
+                    '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.5 14.4c-.3-.2-1.7-.9-2-1-.3-.1-.5-.1-.7.1-.2.3-.7 1-.9 1.2-.2.2-.3.2-.6.1-.3-.2-1.3-.5-2.4-1.5-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6l.5-.5c.1-.2.2-.3.3-.5 0-.2 0-.4 0-.5 0-.2-.7-1.6-.9-2.2-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.1.2 2.1 3.2 5 4.5.7.3 1.2.5 1.7.6.7.2 1.3.2 1.8.1.6-.1 1.7-.7 1.9-1.4.2-.7.2-1.2.2-1.4-.1-.1-.3-.2-.6-.3z"/><path d="M12 2C6.5 2 2 6.5 2 12c0 1.8.5 3.5 1.3 4.9L2 22l5.2-1.3c1.4.8 3 1.2 4.7 1.2 5.5 0 10-4.5 10-10S17.5 2 12 2zm0 18.2c-1.6 0-3-.4-4.3-1.2l-.3-.2-3.1.8.8-3-.2-.3c-.8-1.3-1.3-2.8-1.3-4.4 0-4.5 3.7-8.2 8.2-8.2s8.2 3.7 8.2 8.2-3.6 8.3-8 8.3z"/></svg>' +
+                    links.labels.wa +
+                '</a>' +
+                '<a class="exit-offer__btn exit-offer__btn--telegram" href="' + links.tgHref + '" target="_blank" rel="noopener" data-exit-offer="telegram">' +
+                    '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.9 4.3 18.7 19c-.2 1.1-.9 1.3-1.8.8l-4.9-3.6-2.4 2.3c-.3.3-.5.5-1 .5l.4-5 9.1-8.2c.4-.4-.1-.6-.6-.2L6.3 12.7l-4.8-1.5c-1-.3-1.1-1 .2-1.5l18.8-7.2c.9-.3 1.6.2 1.4 1.8z"/></svg>' +
+                    links.labels.tg +
+                '</a>' +
+            '</div>' +
+            '<p class="exit-offer__note">' + texts.note + '</p>' +
+        '</div>';
+
+    document.body.appendChild(box);
+
+    const markShown = () => {
+        shown = true;
+        try { sessionStorage.setItem('exitOfferShown', 'true'); } catch (e) { /* приватный режим */ }
+    };
+
+    const close = () => {
+        box.classList.remove('is-open');
+        document.body.style.overflow = '';
+    };
+
+    const open = () => {
+        if (shown) return;
+        markShown();
+        box.classList.add('is-open');
+        // Фон не прокручиваем: иначе страница уезжает под модалкой и человек
+        // теряет место, на котором остановился.
+        document.body.style.overflow = 'hidden';
+        if (typeof gtag === 'function') {
+            gtag('event', 'exit_offer_shown', { form_location: 'Окно при уходе' });
+        }
+    };
+
+    // mouseout на документе: relatedTarget пуст, когда курсор покинул окно
+    // браузера, а не перешёл на другой элемент внутри страницы. Без этой
+    // проверки окно всплывало бы при наведении на любую ссылку в шапке.
+    document.addEventListener('mouseout', (e) => {
+        if (e.clientY > 20) return;
+        if (e.relatedTarget || e.toElement) return;
+        open();
+    });
+
+    box.querySelector('.exit-offer__close').addEventListener('click', close);
+    box.addEventListener('click', (e) => { if (e.target === box) close(); });
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && box.classList.contains('is-open')) close();
+    });
+
+    // Клик по кнопке — это конверсия: засчитываем тем же событием, что и
+    // кнопки на странице, но с отдельным form_location, чтобы в отчётах
+    // было видно вклад именно окна.
+    box.querySelectorAll('[data-exit-offer]').forEach((a) => {
+        a.addEventListener('click', () => {
+            if (typeof gtag !== 'function') return;
+            const via = a.getAttribute('data-exit-offer');
+            const params = {
+                form_location: 'Окно при уходе',
+                user_type: 'client',
+                contact_method: via,
+                value: 3,
+                currency: 'USD'
+            };
+            gtag('event', 'generate_lead_client', params);
+            gtag('event', via === 'whatsapp' ? 'lead_whatsapp' : 'lead_telegram', params);
+            close();
+        });
+    });
+
+    // Заявку уже оставили — больше не предлагаем.
+    document.addEventListener('mastera:lead-sent', markShown);
+}

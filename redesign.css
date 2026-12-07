@@ -7133,6 +7133,18 @@ html[lang="ka"] .final-cta__actions .button {
     transition: transform 0.15s, box-shadow 0.15s, filter 0.15s;
 }
 
+/* Глобальное правило a:hover { color: var(--blue-600) } перекрашивало
+   текст кнопки в синий, а вместе с ним и иконку — в SVG стоит
+   fill="currentColor". Закрепляем белый для всех состояний: на зелёном
+   и голубом фоне любой другой цвет читается как ошибка. */
+.exit-offer__btn,
+.exit-offer__btn:hover,
+.exit-offer__btn:focus,
+.exit-offer__btn:active,
+.exit-offer__btn:visited {
+    color: #fff;
+}
+
 .exit-offer__btn:hover {
     transform: translateY(-2px);
     filter: brightness(1.04);
@@ -7146,13 +7158,11 @@ html[lang="ka"] .final-cta__actions .button {
 
 .exit-offer__btn--whatsapp {
     background: #25d366;
-    color: #fff;
     box-shadow: 0 8px 22px rgba(37, 211, 102, 0.34);
 }
 
 .exit-offer__btn--telegram {
     background: #2aabee;
-    color: #fff;
     box-shadow: 0 8px 22px rgba(42, 171, 238, 0.34);
 }
 

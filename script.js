@@ -16,7 +16,12 @@ const i18n = {
         // Код страны не навязываем — у приезжих клиентов номер домашней страны.
         phoneForeignInvalid: 'Проверьте номер телефона: укажите его с кодом страны, например +7 916 123 45 67',
         telegramInvalid:     'Пожалуйста, введите корректный Telegram username (например: @username) или номер телефона',
-        contactRequired:     'Оставьте телефон, Telegram или WhatsApp — хотя бы один способ связи',
+        contactRequired:     'Укажите Telegram или WhatsApp — через них мастер свяжется с вами',
+        contactModalTitle:   'Нужен Telegram или WhatsApp',
+        contactModalText:    'Мастер связывается с клиентом в мессенджере: так он может прислать фото, уточнить детали и согласовать время. Одного телефона недостаточно — заявку будет некому передать.',
+        contactModalHint:    'Заполните любое из двух полей ниже.',
+        contactModalBtn:     'Понятно, заполню',
+        closeLabel:          'Закрыть',
         submitError:         'Ошибка при отправке. Попробуйте ещё раз.',
         // Причины отказа бота, понятные человеку. Во всех случаях заявка уже
         // продублирована на почту, поэтому про потерю не говорим.
@@ -102,7 +107,12 @@ const i18n = {
         phoneOperator:       'გთხოვთ, შეიყვანოთ სწორი ოპერატორის კოდი. ნომერი უნდა იწყებოდეს +995-ით და შემდეგ 55, 56, 57, 58, 59, 51-54, 68, 70-79, 90-99',
         phoneForeignInvalid: 'შეამოწმეთ ტელეფონის ნომერი: მიუთითეთ ქვეყნის კოდით, მაგალითად +7 916 123 45 67',
         telegramInvalid:     'გთხოვთ, შეიყვანოთ სწორი Telegram მომხმარებლის სახელი (მაგ: @username) ან ტელეფონის ნომერი',
-        contactRequired:     'მიუთითეთ ტელეფონი, Telegram ან WhatsApp — სულ მცირე ერთი საკონტაქტო გზა',
+        contactRequired:     'მიუთითეთ Telegram ან WhatsApp — ხელოსანი დაგიკავშირდებათ მათი მეშვეობით',
+        contactModalTitle:   'საჭიროა Telegram ან WhatsApp',
+        contactModalText:    'ხელოსანი კლიენტს მესენჯერში უკავშირდება: ასე შეუძლია ფოტოს გამოგზავნა, დეტალების დაზუსტება და დროის შეთანხმება. მხოლოდ ტელეფონი საკმარისი არ არის.',
+        contactModalHint:    'შეავსეთ ქვემოთ მოცემული ორიდან ნებისმიერი ველი.',
+        contactModalBtn:     'გასაგებია, შევავსებ',
+        closeLabel:          'დახურვა',
         submitError:         'გაგზავნისას მოხდა შეცდომა. სცადეთ კიდევ ერთხელ.',
         submitContactInText: 'წაშალეთ ტელეფონი და ბმულები დავალების აღწერიდან — კონტაქტები უკვე მიუთითეთ ზემოთ. განაცხადი მიღებულია, დაგიკავშირდებით.',
         submitTooMany:       'თქვენ რამდენიმე განაცხადი გააგზავნეთ ზედიზედ. განაცხადი უკვე მიღებულია — მალე დაგიკავშირდებით.',
@@ -152,7 +162,12 @@ const i18n = {
         phoneOperator:       'Please enter a valid operator code. The number must start with +995 followed by 55, 56, 57, 58, 59, 51-54, 68, 70-79, 90-99',
         phoneForeignInvalid: 'Please check the phone number: include the country code, for example +7 916 123 45 67',
         telegramInvalid:     'Please enter a valid Telegram username (e.g. @username) or phone number',
-        contactRequired:     'Leave a phone number, Telegram or WhatsApp — at least one way to reach you',
+        contactRequired:     'Add Telegram or WhatsApp — this is how the specialist will reach you',
+        contactModalTitle:   'Telegram or WhatsApp needed',
+        contactModalText:    'Specialists contact clients through a messenger: it lets them send photos, clarify details and agree on a time. A phone number alone is not enough to pass the request on.',
+        contactModalHint:    'Fill in either of the two fields below.',
+        contactModalBtn:     'Got it',
+        closeLabel:          'Close',
         submitError:         'An error occurred while submitting. Please try again.',
         submitContactInText: 'Please remove phone numbers and links from the task description — you have already provided your contacts above. The request has been received, we will get in touch.',
         submitTooMany:       'You have sent several requests in a row. We already have your request and will contact you shortly.',
@@ -202,7 +217,7 @@ const i18n = {
 // Нужна, чтобы проверить, какой файл реально исполняется у посетителя:
 // в консоли `MASTERA_VERSION` отвечает сразу, без сверки размеров и дат.
 // Поднимается скриптом bump-version.py вместе с остальными местами.
-const MASTERA_VERSION = '426';
+const MASTERA_VERSION = '427';
 window.MASTERA_VERSION = MASTERA_VERSION;
 
 // Личный чат владельца сервиса: сюда ведут кнопки «Написать в Telegram»
@@ -2119,6 +2134,102 @@ function containsAddress(text) {
 }
 
 
+// Модальное окно вместо alert() при отсутствии мессенджера.
+//
+// Системный alert выглядит как ошибка сайта: человек читает «заполните
+// хотя бы один из контактов», не понимает, почему телефона мало, и уходит.
+// Так было 01.11.2026 и 09.12.2026. Окно объясняет причину — заявку
+// принимает мастер в мессенджере — и подсвечивает оба поля.
+//
+// Разметку строим в JS, а не в 147 HTML-файлах: окно нужно только в момент
+// ошибки, и держать его копию на каждой странице незачем.
+function showContactRequiredModal(telegramInput, whatsappInput) {
+    let modal = document.getElementById('contactRequiredModal');
+
+    if (!modal) {
+        modal = document.createElement('div');
+        modal.id = 'contactRequiredModal';
+        modal.className = 'exit-offer contact-required';
+        modal.setAttribute('role', 'dialog');
+        modal.setAttribute('aria-modal', 'true');
+        modal.setAttribute('aria-labelledby', 'contactRequiredTitle');
+
+        const box = document.createElement('div');
+        box.className = 'exit-offer__box';
+
+        const close = document.createElement('button');
+        close.type = 'button';
+        close.className = 'exit-offer__close';
+        close.setAttribute('aria-label', t('closeLabel'));
+        close.textContent = '×';
+
+        const title = document.createElement('h3');
+        title.className = 'exit-offer__title';
+        title.id = 'contactRequiredTitle';
+        title.textContent = t('contactModalTitle');
+
+        const text = document.createElement('p');
+        text.className = 'exit-offer__text';
+        text.textContent = t('contactModalText');
+
+        const hint = document.createElement('p');
+        hint.className = 'exit-offer__text contact-required__hint';
+        hint.textContent = t('contactModalHint');
+
+        const actions = document.createElement('div');
+        actions.className = 'exit-offer__actions';
+
+        const ok = document.createElement('button');
+        ok.type = 'button';
+        ok.className = 'exit-offer__btn contact-required__btn';
+        ok.textContent = t('contactModalBtn');
+
+        actions.appendChild(ok);
+        box.appendChild(close);
+        box.appendChild(title);
+        box.appendChild(text);
+        box.appendChild(hint);
+        box.appendChild(actions);
+        modal.appendChild(box);
+        document.body.appendChild(modal);
+
+        // Закрытие ставит фокус в Telegram: это первое из двух полей,
+        // человек сразу оказывается там, куда его просят написать.
+        const hide = function () {
+            modal.classList.remove('is-open');
+            const target = telegramInput || whatsappInput;
+            if (target) target.focus();
+        };
+
+        close.addEventListener('click', hide);
+        ok.addEventListener('click', hide);
+        modal.addEventListener('click', function (e) {
+            if (e.target === modal) hide();
+        });
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' && modal.classList.contains('is-open')) hide();
+        });
+    }
+
+    // Подсветка снимается с ОБОИХ полей по вводу в любое из них: нужен один
+    // контакт из двух, и красная рамка на WhatsApp при заполненном Telegram
+    // читается как незакрытая ошибка.
+    const fields = [telegramInput, whatsappInput].filter(Boolean);
+    const clearAll = function () {
+        fields.forEach(function (input) {
+            input.classList.remove('is-contact-missing');
+            input.removeEventListener('input', clearAll);
+        });
+    };
+    fields.forEach(function (input) {
+        input.classList.add('is-contact-missing');
+        input.addEventListener('input', clearAll);
+    });
+
+    modal.classList.add('is-open');
+}
+
+
 function validateLeadForm(e) {
     const form          = e.target;
     const nameInput     = form.querySelector('input[name="name"]');
@@ -2128,22 +2239,21 @@ function validateLeadForm(e) {
 
     const telegramValue = telegramInput ? telegramInput.value.trim() : '';
     const whatsappValue = whatsappInput ? whatsappInput.value.trim() : '';
-    const phoneValue    = phoneInput ? phoneInput.value.trim() : '';
 
     // Имя буквами: цифры в этом поле — либо опечатка, либо спам-бот.
     if (!validateName(nameInput)) return false;
 
-    // Телефон — такой же контакт, как мессенджер. Прежде проверялись только
-    // Telegram и WhatsApp: человек, заполнивший имя и телефон, получал ошибку
-    // и уходил. Так было 01.11.2026 (починили формат номера, но не саму
-    // развилку) и повторилось 09.12.2026 — клиент написал в Telegram руками.
-    // Поле «Телефон» стоит в форме первым и ничем не помечено как
-    // необязательное, поэтому клиент закономерно считает его достаточным.
-    if (!telegramValue && !whatsappValue && !phoneValue) {
-        alert(t('contactRequired'));
-        if (phoneInput) phoneInput.focus();
-        else if (telegramInput) telegramInput.focus();
-        else if (whatsappInput) whatsappInput.focus();
+    // Мессенджер обязателен, и это не формальность: заявка уходит мастеру в
+    // Telegram-бот, и связь с клиентом идёт через Telegram или WhatsApp.
+    // Один телефон — заявка, которую некому обработать.
+    //
+    // Но клиент этого не знает: поле «Телефон» стоит первым и выглядит
+    // достаточным. 01.11.2026 и 09.12.2026 люди заполняли только его,
+    // упирались в отказ и уходили писать руками. Поэтому вместо системного
+    // alert(), похожего на поломку сайта, показываем модальное окно, которое
+    // объясняет, зачем нужен мессенджер, и подсвечиваем оба поля.
+    if (!telegramValue && !whatsappValue) {
+        showContactRequiredModal(telegramInput, whatsappInput);
         return false;
     }
 

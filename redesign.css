@@ -7176,3 +7176,43 @@ html[lang="ka"] .final-cta__actions .button {
     .exit-offer__box { padding: 58px 20px 26px; }
     .exit-offer__title { font-size: 1.28rem; }
 }
+
+/* ============================================
+   ОКНО «НУЖЕН МЕССЕНДЖЕР» (.contact-required)
+   ============================================
+   Переиспользует каркас .exit-offer: подложку, карточку и крестик.
+   Своего здесь только то, что отличается — одна кнопка вместо двух
+   ссылок в мессенджеры и подсветка незаполненных полей. */
+
+.contact-required .exit-offer__actions {
+    /* У окна одна кнопка, а не две ссылки: растягивать её на всю
+       ширину незачем, иначе она читается как основное действие формы. */
+    justify-content: center;
+}
+
+.contact-required__hint {
+    margin-top: 14px;
+    font-weight: 600;
+    color: #0b1f44;
+}
+
+.contact-required__btn {
+    min-width: 180px;
+    background: #2f6fed;
+}
+
+.contact-required__btn:hover {
+    background: #2560d8;
+}
+
+/* Подсветка полей, из-за которых окно появилось. Снимается по вводу —
+   см. showContactRequiredModal в script.js. */
+.form-control.is-contact-missing {
+    border-color: #e0574a;
+    background: #fff6f5;
+}
+
+.form-control.is-contact-missing:focus {
+    border-color: #e0574a;
+    box-shadow: 0 0 0 3px rgba(224, 87, 74, 0.16);
+}

@@ -217,7 +217,7 @@ const i18n = {
 // Нужна, чтобы проверить, какой файл реально исполняется у посетителя:
 // в консоли `MASTERA_VERSION` отвечает сразу, без сверки размеров и дат.
 // Поднимается скриптом bump-version.py вместе с остальными местами.
-const MASTERA_VERSION = '427';
+const MASTERA_VERSION = '428';
 window.MASTERA_VERSION = MASTERA_VERSION;
 
 // Личный чат владельца сервиса: сюда ведут кнопки «Написать в Telegram»
@@ -272,6 +272,40 @@ let currentLang = window.__FORCE_LANG__ || 'ru';
 // Вспомогательная функция — получить перевод
 function t(key) {
     return (i18n[currentLang] || i18n.ru)[key] || i18n.ru[key] || key;
+}
+
+
+// Сообщает в GA4, что форма отказала человеку, и по какой причине.
+//
+// Зачем: в аналитику уходили ТОЛЬКО успехи (lead_form, generate_lead_client),
+// поэтому отказы были невидимы. Клиент, которому форма сказала «нет», просто
+// исчезал из статистики, и мы узнавали о проблеме от него самого — если он
+// вообще писал. Так было 01.11.2026 и 09.12.2026.
+//
+// Причина — ключ перевода (contactRequired, nameInvalid, phoneOperator…):
+// он уже описывает проблему и не содержит данных клиента.
+//
+// Это НЕ ошибка отправки: здесь форма работает правильно, просто человек
+// не прошёл проверку. Сбои отправки шлёт reportFormError в канал бота.
+function trackFormReject(reasonKey, formName) {
+    try {
+        if (typeof gtag !== 'function') return;
+        gtag('event', 'lead_form_reject', {
+            reject_reason: String(reasonKey || 'unknown'),
+            form_name: formName || 'lead_form',
+            page_path: location.pathname
+        });
+    } catch (e) {
+        // Аналитика не должна мешать человеку заполнять форму.
+    }
+}
+
+
+// Показ отказа человеку + отметка в GA4 одной строкой. Принимает КЛЮЧ, а не
+// готовый текст: ключ уходит в аналитику как причина, текст — человеку.
+function rejectWith(reasonKey, formName) {
+    trackFormReject(reasonKey, formName);
+    alert(t(reasonKey));
 }
 
 // ============================================
@@ -713,7 +747,7 @@ function validateName(nameInput) {
     if (!val) return true;   // пустое поле ловит required самого браузера
 
     if (!NAME_PATTERN.test(val)) {
-        alert(t('nameInvalid'));
+        rejectWith('nameInvalid');
         nameInput.focus();
         return false;
     }
@@ -757,7 +791,7 @@ function validatePhone(phoneInput) {
     const isGeorgian = digits.startsWith('995');
     if (!isGeorgian && isClientLead) {
         if (digits.length < 10 || digits.length > 15) {
-            alert(t('phoneForeignInvalid'));
+            rejectWith('phoneForeignInvalid');
             phoneInput.focus();
             return false;
         }
@@ -766,14 +800,14 @@ function validatePhone(phoneInput) {
 
     const val = '+' + digits;
     if (!PHONE_PATTERN.test(val)) {
-        alert(t('phoneInvalid'));
+        rejectWith('phoneInvalid');
         phoneInput.focus();
         return false;
     }
 
     const code = digits.substring(3, 5);
     if (!VALID_OPERATOR_CODES.includes(code)) {
-        alert(t('phoneOperator'));
+        rejectWith('phoneOperator');
         phoneInput.focus();
         return false;
     }
@@ -787,7 +821,7 @@ function validateTelegram(telegramInput) {
     if (!val) return true; // необязательное поле — проверяем только если заполнено
 
     if (!TELEGRAM_PATTERN.test(val)) {
-        alert(t('telegramInvalid'));
+        rejectWith('telegramInvalid');
         telegramInput.focus();
         return false;
     }
@@ -807,6 +841,7 @@ function validateTelegram(telegramInput) {
 // всё равно увидел бы «Заявка отправлена», а лид не дошёл бы до мастеров.
 // Теперь любой переезд — это правка DNS, а не правка сайта.
 const BOT_REQUEST_URL = 'https://bot.mastera.ge/site/new-request';
+const BOT_FORM_ERROR_URL = 'https://bot.mastera.ge/site/form-error';
 
 // ============================================
 // 9.9 РАЙОНЫ ТБИЛИСИ — ЕДИНЫЙ ИСТОЧНИК ПРАВДЫ
@@ -1397,6 +1432,54 @@ function botErrorMessage(code) {
     }
 }
 
+// Сообщает в бот, что форма не смогла отправить заявку. Бот пересылает это
+// в канал мониторинга, где сигнал видит админ.
+//
+// Зачем: до 09.12.2026 о поломках формы узнавали ТОЛЬКО от клиентов, которые
+// не смогли оставить заявку и написали в WhatsApp. Такой клиент — редкость:
+// остальные закрывают вкладку. Ошибка оставалась в console.error у них на
+// компьютере и до нас не доходила.
+//
+// ⚠️ Контакты клиента сюда НЕ кладём — ни имя, ни телефон, ни мессенджер.
+// Это сигнал «сломалось», а не заявка; канал мониторинга не место для
+// персональных данных. Бот их тоже не принимает, даже если прислать.
+//
+// Всплеск склеиваем: при падении сервера ошибка возникает у каждого
+// посетителя, и слать сигнал на каждую — залить канал. Считаем повторы
+// внутри вкладки и отправляем с нарастающей паузой.
+let formErrorCount = 0;
+let formErrorLastSent = 0;
+const FORM_ERROR_MIN_GAP_MS = 60 * 1000;   // не чаще раза в минуту из одной вкладки
+
+function reportFormError(kind, detail) {
+    try {
+        formErrorCount += 1;
+        const now = Date.now();
+        if (formErrorLastSent && now - formErrorLastSent < FORM_ERROR_MIN_GAP_MS) return;
+        formErrorLastSent = now;
+
+        const body = JSON.stringify({
+            kind: kind,
+            detail: String(detail || '').slice(0, 300),
+            page: location.pathname.slice(0, 200),
+            count: formErrorCount,
+            honeypot: ''
+        });
+
+        // keepalive — чтобы сигнал ушёл, даже если человек закрывает вкладку
+        // сразу после ошибки. Именно так и поступает большинство.
+        fetch(BOT_FORM_ERROR_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: body,
+            keepalive: true
+        }).catch(() => {});
+    } catch (e) {
+        // Сигнал об ошибке не должен сам ломать форму.
+    }
+}
+
+
 async function sendLeadToBot(formData, idempotencyKey) {
     const get = (k) => (formData.get(k) || '').toString().trim();
 
@@ -1876,6 +1959,12 @@ function initClientLeadFormTracking() {
 
         } catch (error) {
             console.error(error);
+            // Сигнал в канал мониторинга: botError — бот отказал (заявка
+            // на почте есть), без него — сеть или сервер, клиент потерян.
+            reportFormError(
+                (error && error.botError) ? 'bot_rejected' : 'send_failed',
+                (error && (error.botError || error.message)) || 'unknown'
+            );
             // Показываем ПРИЧИНУ, а не общее «попробуйте ещё раз»: повтор того
             // же текста отвергается снова, и человек уходит ни с чем.
             // Заявка при этом уже ушла на почту (Formspree выше) — поэтому
@@ -1955,12 +2044,12 @@ function initHeroQuickForm() {
         const input = form.querySelector('input[name="phone"]');
         const raw = input ? input.value.trim() : '';
         if (!raw) {
-            alert(t('heroContactEmpty'));
+            rejectWith('heroContactEmpty');
             if (input) input.focus();
             return;
         }
         if (consent && !consent.checked) {
-            alert(t('heroConsent'));
+            rejectWith('heroConsent');
             consent.focus();
             return;
         }
@@ -2085,6 +2174,12 @@ function initHeroQuickForm() {
 
         } catch (error) {
             console.error('Быстрая заявка:', error);
+            // Сигнал в канал мониторинга: botError — бот отказал (заявка
+            // на почте есть), без него — сеть или сервер, клиент потерян.
+            reportFormError(
+                (error && error.botError) ? 'bot_rejected' : 'send_failed',
+                (error && (error.botError || error.message)) || 'unknown'
+            );
             // Заявка уже ушла на почту выше, поэтому текст не пугает потерей.
             alert(botErrorMessage(error && error.botError));
         } finally {
@@ -2144,6 +2239,9 @@ function containsAddress(text) {
 // Разметку строим в JS, а не в 147 HTML-файлах: окно нужно только в момент
 // ошибки, и держать его копию на каждой странице незачем.
 function showContactRequiredModal(telegramInput, whatsappInput) {
+    // Самая частая причина отказа — ради неё всё и затевалось 09.12.2026.
+    trackFormReject('contactRequired', 'lead_form');
+
     let modal = document.getElementById('contactRequiredModal');
 
     if (!modal) {
@@ -2267,7 +2365,7 @@ function validateLeadForm(e) {
     const districtOther = form.querySelector('input[name="district_other"]');
     if (districtSel && districtSel.value === 'Other' && districtOther) {
         if (districtOther.value.trim().length < 3) {
-            alert(t('districtOtherRequired'));
+            rejectWith('districtOtherRequired');
             districtOther.focus();
             return false;
         }
@@ -2277,7 +2375,7 @@ function validateLeadForm(e) {
     // и сервер бота такую заявку всё равно отклонит (address_in_text).
     const messageInput = form.querySelector('textarea[name="message"]');
     if (messageInput && containsAddress(messageInput.value)) {
-        alert(t('addressInDescription'));
+        rejectWith('addressInDescription');
         messageInput.focus();
         return false;
     }
@@ -2959,6 +3057,12 @@ function initMasterLeadFormTracking() {
 
         } catch (error) {
             console.error('Master form error:', error);
+            // Сигнал в канал мониторинга: botError — бот отказал (заявка
+            // на почте есть), без него — сеть или сервер, клиент потерян.
+            reportFormError(
+                (error && error.botError) ? 'bot_rejected' : 'send_failed',
+                (error && (error.botError || error.message)) || 'unknown'
+            );
             alert(t('submitError'));
             isSubmitting = false;
         } finally {
@@ -2991,7 +3095,7 @@ function validateMasterLeadForm(e) {
     if (!validateName(nameInput)) return false;
 
     if (!telegramValue) {
-        alert(t('telegramRequiredMaster'));
+        rejectWith('telegramRequiredMaster');
         if (telegramInput) telegramInput.focus();
         return false;
     }
@@ -3005,7 +3109,7 @@ function validateMasterLeadForm(e) {
         const lang = ['ru', 'en', 'ka'].includes(currentLang) ? currentLang : 'ru';
         const otherValue = SPECIALTY_OTHER_VALUE[lang] || SPECIALTY_OTHER_VALUE.ru;
         if (specialtySel.value === otherValue && !otherInput.value.trim()) {
-            alert(t('specialtyOtherRequired'));
+            rejectWith('specialtyOtherRequired');
             otherInput.focus();
             return false;
         }

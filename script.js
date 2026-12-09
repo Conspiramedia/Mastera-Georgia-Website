@@ -217,7 +217,7 @@ const i18n = {
 // Нужна, чтобы проверить, какой файл реально исполняется у посетителя:
 // в консоли `MASTERA_VERSION` отвечает сразу, без сверки размеров и дат.
 // Поднимается скриптом bump-version.py вместе с остальными местами.
-const MASTERA_VERSION = '428';
+const MASTERA_VERSION = '429';
 window.MASTERA_VERSION = MASTERA_VERSION;
 
 // Личный чат владельца сервиса: сюда ведут кнопки «Написать в Telegram»
@@ -1440,9 +1440,16 @@ function botErrorMessage(code) {
 // остальные закрывают вкладку. Ошибка оставалась в console.error у них на
 // компьютере и до нас не доходила.
 //
-// ⚠️ Контакты клиента сюда НЕ кладём — ни имя, ни телефон, ни мессенджер.
-// Это сигнал «сломалось», а не заявка; канал мониторинга не место для
-// персональных данных. Бот их тоже не принимает, даже если прислать.
+// Контакт клиента прикладываем — но ТОЛЬКО когда заявка не ушла совсем
+// (kind='send_failed'). Смысл ровно один: позвонить человеку самим и спасти
+// заявку. Без контакта сигнал сообщает о потере, но не даёт её отыграть.
+//
+// При kind='bot_rejected' контакт НЕ нужен: заявка продублирована на почту,
+// она там целиком, и дёргать её копию в канал незачем.
+//
+// Имя и описание задачи не шлём: для звонка хватает контакта, а описание
+// может быть длинным и попасть в канал целиком. Канал — рабочая лента
+// админов, не хранилище заявок.
 //
 // Всплеск склеиваем: при падении сервера ошибка возникает у каждого
 // посетителя, и слать сигнал на каждую — залить канал. Считаем повторы
@@ -1451,7 +1458,32 @@ let formErrorCount = 0;
 let formErrorLastSent = 0;
 const FORM_ERROR_MIN_GAP_MS = 60 * 1000;   // не чаще раза в минуту из одной вкладки
 
-function reportFormError(kind, detail) {
+// Собирает контакт из полей формы для сигнала о потерянной заявке.
+// Берём ровно то, по чему можно связаться: телефон, Telegram, WhatsApp.
+//
+// ⚠️ В быстрой форме шапки поле тоже зовётся phone, но просит номер
+// WhatsApp (placeholder «Номер WhatsApp»). Подписать его «Tel» значило бы
+// сказать админу «звони», тогда как человек ждёт сообщение в мессенджере.
+// Поэтому подпись берём по смыслу формы, а не по имени поля.
+function collectLeadContact(form) {
+    if (!form) return '';
+    const val = (sel) => {
+        const el = form.querySelector(sel);
+        return el && el.value ? String(el.value).trim() : '';
+    };
+    const parts = [];
+    const phone = val('input[name="phone"]');
+    const tg    = val('input[name="telegram"]');
+    const wa    = val('input[name="whatsapp"]');
+    // Быстрая форма: одно поле, и это WhatsApp.
+    const isHeroForm = form.classList && form.classList.contains('v-float-form__row');
+    if (phone) parts.push((isHeroForm ? 'WhatsApp: ' : 'Tel: ') + phone);
+    if (tg)    parts.push('Telegram: ' + tg);
+    if (wa)    parts.push('WhatsApp: ' + wa);
+    return parts.join(' · ').slice(0, 200);
+}
+
+function reportFormError(kind, detail, form) {
     try {
         formErrorCount += 1;
         const now = Date.now();
@@ -1463,6 +1495,8 @@ function reportFormError(kind, detail) {
             detail: String(detail || '').slice(0, 300),
             page: location.pathname.slice(0, 200),
             count: formErrorCount,
+            // Только для потерянной заявки — см. шапку функции.
+            contact: kind === 'send_failed' ? collectLeadContact(form) : '',
             honeypot: ''
         });
 
@@ -1963,7 +1997,8 @@ function initClientLeadFormTracking() {
             // на почте есть), без него — сеть или сервер, клиент потерян.
             reportFormError(
                 (error && error.botError) ? 'bot_rejected' : 'send_failed',
-                (error && (error.botError || error.message)) || 'unknown'
+                (error && (error.botError || error.message)) || 'unknown',
+                leadForm
             );
             // Показываем ПРИЧИНУ, а не общее «попробуйте ещё раз»: повтор того
             // же текста отвергается снова, и человек уходит ни с чем.
@@ -2178,7 +2213,8 @@ function initHeroQuickForm() {
             // на почте есть), без него — сеть или сервер, клиент потерян.
             reportFormError(
                 (error && error.botError) ? 'bot_rejected' : 'send_failed',
-                (error && (error.botError || error.message)) || 'unknown'
+                (error && (error.botError || error.message)) || 'unknown',
+                form
             );
             // Заявка уже ушла на почту выше, поэтому текст не пугает потерей.
             alert(botErrorMessage(error && error.botError));
@@ -3061,7 +3097,8 @@ function initMasterLeadFormTracking() {
             // на почте есть), без него — сеть или сервер, клиент потерян.
             reportFormError(
                 (error && error.botError) ? 'bot_rejected' : 'send_failed',
-                (error && (error.botError || error.message)) || 'unknown'
+                (error && (error.botError || error.message)) || 'unknown',
+                masterLeadForm
             );
             alert(t('submitError'));
             isSubmitting = false;

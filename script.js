@@ -16,7 +16,7 @@ const i18n = {
         // Код страны не навязываем — у приезжих клиентов номер домашней страны.
         phoneForeignInvalid: 'Проверьте номер телефона: укажите его с кодом страны, например +7 916 123 45 67',
         telegramInvalid:     'Пожалуйста, введите корректный Telegram username (например: @username) или номер телефона',
-        contactRequired:     'Пожалуйста, заполните хотя бы один из контактов: Telegram или WhatsApp',
+        contactRequired:     'Оставьте телефон, Telegram или WhatsApp — хотя бы один способ связи',
         submitError:         'Ошибка при отправке. Попробуйте ещё раз.',
         // Причины отказа бота, понятные человеку. Во всех случаях заявка уже
         // продублирована на почту, поэтому про потерю не говорим.
@@ -102,7 +102,7 @@ const i18n = {
         phoneOperator:       'გთხოვთ, შეიყვანოთ სწორი ოპერატორის კოდი. ნომერი უნდა იწყებოდეს +995-ით და შემდეგ 55, 56, 57, 58, 59, 51-54, 68, 70-79, 90-99',
         phoneForeignInvalid: 'შეამოწმეთ ტელეფონის ნომერი: მიუთითეთ ქვეყნის კოდით, მაგალითად +7 916 123 45 67',
         telegramInvalid:     'გთხოვთ, შეიყვანოთ სწორი Telegram მომხმარებლის სახელი (მაგ: @username) ან ტელეფონის ნომერი',
-        contactRequired:     'გთხოვთ, შეავსოთ ერთ-ერთი საკონტაქტო ველი: Telegram ან WhatsApp',
+        contactRequired:     'მიუთითეთ ტელეფონი, Telegram ან WhatsApp — სულ მცირე ერთი საკონტაქტო გზა',
         submitError:         'გაგზავნისას მოხდა შეცდომა. სცადეთ კიდევ ერთხელ.',
         submitContactInText: 'წაშალეთ ტელეფონი და ბმულები დავალების აღწერიდან — კონტაქტები უკვე მიუთითეთ ზემოთ. განაცხადი მიღებულია, დაგიკავშირდებით.',
         submitTooMany:       'თქვენ რამდენიმე განაცხადი გააგზავნეთ ზედიზედ. განაცხადი უკვე მიღებულია — მალე დაგიკავშირდებით.',
@@ -152,7 +152,7 @@ const i18n = {
         phoneOperator:       'Please enter a valid operator code. The number must start with +995 followed by 55, 56, 57, 58, 59, 51-54, 68, 70-79, 90-99',
         phoneForeignInvalid: 'Please check the phone number: include the country code, for example +7 916 123 45 67',
         telegramInvalid:     'Please enter a valid Telegram username (e.g. @username) or phone number',
-        contactRequired:     'Please fill in at least one contact field: Telegram or WhatsApp',
+        contactRequired:     'Leave a phone number, Telegram or WhatsApp — at least one way to reach you',
         submitError:         'An error occurred while submitting. Please try again.',
         submitContactInText: 'Please remove phone numbers and links from the task description — you have already provided your contacts above. The request has been received, we will get in touch.',
         submitTooMany:       'You have sent several requests in a row. We already have your request and will contact you shortly.',
@@ -202,7 +202,7 @@ const i18n = {
 // Нужна, чтобы проверить, какой файл реально исполняется у посетителя:
 // в консоли `MASTERA_VERSION` отвечает сразу, без сверки размеров и дат.
 // Поднимается скриптом bump-version.py вместе с остальными местами.
-const MASTERA_VERSION = '425';
+const MASTERA_VERSION = '426';
 window.MASTERA_VERSION = MASTERA_VERSION;
 
 // Личный чат владельца сервиса: сюда ведут кнопки «Написать в Telegram»
@@ -2128,13 +2128,21 @@ function validateLeadForm(e) {
 
     const telegramValue = telegramInput ? telegramInput.value.trim() : '';
     const whatsappValue = whatsappInput ? whatsappInput.value.trim() : '';
+    const phoneValue    = phoneInput ? phoneInput.value.trim() : '';
 
     // Имя буквами: цифры в этом поле — либо опечатка, либо спам-бот.
     if (!validateName(nameInput)) return false;
 
-    if (!telegramValue && !whatsappValue) {
+    // Телефон — такой же контакт, как мессенджер. Прежде проверялись только
+    // Telegram и WhatsApp: человек, заполнивший имя и телефон, получал ошибку
+    // и уходил. Так было 01.11.2026 (починили формат номера, но не саму
+    // развилку) и повторилось 09.12.2026 — клиент написал в Telegram руками.
+    // Поле «Телефон» стоит в форме первым и ничем не помечено как
+    // необязательное, поэтому клиент закономерно считает его достаточным.
+    if (!telegramValue && !whatsappValue && !phoneValue) {
         alert(t('contactRequired'));
-        if (telegramInput && !telegramValue) telegramInput.focus();
+        if (phoneInput) phoneInput.focus();
+        else if (telegramInput) telegramInput.focus();
         else if (whatsappInput) whatsappInput.focus();
         return false;
     }

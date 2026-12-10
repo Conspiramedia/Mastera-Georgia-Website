@@ -18,7 +18,7 @@ const i18n = {
         telegramInvalid:     'Пожалуйста, введите корректный Telegram username (например: @username) или номер телефона',
         contactRequired:     'Укажите Telegram или WhatsApp — через них мастер свяжется с вами',
         contactModalTitle:   'Нужен Telegram или WhatsApp',
-        contactModalText:    'Мастер связывается с клиентом в мессенджере: так он может прислать фото, уточнить детали и согласовать время. Одного телефона недостаточно — заявку будет некому передать.',
+        contactModalText:    'Мастер связывается с клиентом в мессенджере: так он может прислать фото, уточнить детали и согласовать время.',
         contactModalHint:    'Заполните любое из двух полей ниже.',
         contactModalBtn:     'Понятно, заполню',
         closeLabel:          'Закрыть',
@@ -109,7 +109,7 @@ const i18n = {
         telegramInvalid:     'გთხოვთ, შეიყვანოთ სწორი Telegram მომხმარებლის სახელი (მაგ: @username) ან ტელეფონის ნომერი',
         contactRequired:     'მიუთითეთ Telegram ან WhatsApp — ხელოსანი დაგიკავშირდებათ მათი მეშვეობით',
         contactModalTitle:   'საჭიროა Telegram ან WhatsApp',
-        contactModalText:    'ხელოსანი კლიენტს მესენჯერში უკავშირდება: ასე შეუძლია ფოტოს გამოგზავნა, დეტალების დაზუსტება და დროის შეთანხმება. მხოლოდ ტელეფონი საკმარისი არ არის.',
+        contactModalText:    'ხელოსანი კლიენტს მესენჯერში უკავშირდება: ასე შეუძლია ფოტოს გამოგზავნა, დეტალების დაზუსტება და დროის შეთანხმება.',
         contactModalHint:    'შეავსეთ ქვემოთ მოცემული ორიდან ნებისმიერი ველი.',
         contactModalBtn:     'გასაგებია, შევავსებ',
         closeLabel:          'დახურვა',
@@ -164,7 +164,7 @@ const i18n = {
         telegramInvalid:     'Please enter a valid Telegram username (e.g. @username) or phone number',
         contactRequired:     'Add Telegram or WhatsApp — this is how the specialist will reach you',
         contactModalTitle:   'Telegram or WhatsApp needed',
-        contactModalText:    'Specialists contact clients through a messenger: it lets them send photos, clarify details and agree on a time. A phone number alone is not enough to pass the request on.',
+        contactModalText:    'Specialists contact clients through a messenger: it lets them send photos, clarify details and agree on a time.',
         contactModalHint:    'Fill in either of the two fields below.',
         contactModalBtn:     'Got it',
         closeLabel:          'Close',
@@ -217,7 +217,7 @@ const i18n = {
 // Нужна, чтобы проверить, какой файл реально исполняется у посетителя:
 // в консоли `MASTERA_VERSION` отвечает сразу, без сверки размеров и дат.
 // Поднимается скриптом bump-version.py вместе с остальными местами.
-const MASTERA_VERSION = '430';
+const MASTERA_VERSION = '431';
 window.MASTERA_VERSION = MASTERA_VERSION;
 
 // Личный чат владельца сервиса: сюда ведут кнопки «Написать в Telegram»

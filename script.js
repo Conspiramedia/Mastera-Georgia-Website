@@ -217,7 +217,7 @@ const i18n = {
 // Нужна, чтобы проверить, какой файл реально исполняется у посетителя:
 // в консоли `MASTERA_VERSION` отвечает сразу, без сверки размеров и дат.
 // Поднимается скриптом bump-version.py вместе с остальными местами.
-const MASTERA_VERSION = '432';
+const MASTERA_VERSION = '433';
 window.MASTERA_VERSION = MASTERA_VERSION;
 
 // Личный чат владельца сервиса: сюда ведут кнопки «Написать в Telegram»
@@ -1575,7 +1575,12 @@ async function sendLeadToBot(formData, idempotencyKey) {
         category:    resolveBotCategory(get('service_exact') || get('service')),
         description: descParts.join('\n'),
         address:     'Не указан',
-        contact:     contactParts.join('\n') || 'Нет контакта',
+        /* Заглушки здесь быть не должно: 13.12.2026 в канал пришли
+           заявки с надписью «Нет контакта» вместо телефона — мастеру
+           некуда звонить, а клиент ждёт ответа. Пустую строку бот
+           отклонит как missing fields, и это правильнее выдуманного
+           текста, который выглядит как заполненное поле. */
+        contact:     contactParts.join('\n'),
         honeypot:    get('_gotcha'),
         lang:        ['ru', 'en', 'ka'].includes(currentLang) ? currentLang : 'ru',
         urgent:      !!(document.getElementById('leadUrgent') && document.getElementById('leadUrgent').checked),

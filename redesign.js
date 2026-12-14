@@ -239,8 +239,6 @@
           name: { ru: 'Бытовой ремонт',     en: 'Home Repairs',            ge: 'საყოფაცხოვრებო რემონტი' } },
         { icon: 'frame',  slugs: { tbilisi: 'naveska-montazh-tbilisi',    batumi: 'naveska-montazh-batumi' },
           name: { ru: 'Навеска и монтаж',   en: 'Mounting & Installation', ge: 'დაკიდება და მონტაჟი' } },
-        { icon: 'pc',     slugs: { tbilisi: 'remont-kompyuterov-tbilisi', batumi: 'remont-kompyuterov-batumi' },
-          name: { ru: 'Компьютерный мастер',en: 'Computer Repair',         ge: 'კომპიუტერული ოსტატი' } },
         { icon: 'truck',  slugs: { tbilisi: 'gruzchiki-tbilisi',          batumi: 'gruzchiki-batumi' },
           name: { ru: 'Грузчики',           en: 'Movers',                  ge: 'მზიდავები' } },
         { icon: 'spark',  slugs: { tbilisi: 'klining-tbilisi',            batumi: 'klining-batumi' },
@@ -356,7 +354,6 @@
                        ge: 'Mastera.ge — თქვენი საიმედო დამხმარე სახლში. სანტექნიკა, ელექტრიკა, საყოფაცხოვრებო ტექნიკის შეკეთება, ავეჯის აწყობა და წვრილი საოჯახო რემონტი. ვმუშაობთ ხარისხიანად და ფიქსირებულ ფასებში. პირობები და ღირებულება დააზუსტეთ თქვენს ქალაქში.' },
         ftAllServices: { ru: 'Все услуги', en: 'All services', ge: 'ყველა სერვისი' },
         ftHome:      { ru: 'Помощь по дому', en: 'Household help', ge: 'დახმარება სახლში' },
-        ftAppliance: { ru: 'Бытовая техника', en: 'Home appliances', ge: 'საყოფაცხოვრებო ტექნიკა' },
         ftTech:      { ru: 'Уборка и переезд', en: 'Cleaning and moving', ge: 'დასუფთავება და გადაზიდვა' },
         ftCityInfo:  { ru: 'Город и информация', en: 'City and information', ge: 'ქალაქი და ინფორმაცია' },
         ftYourCity:  { ru: 'Ваш город', en: 'Your city', ge: 'თქვენი ქალაქი' },
@@ -691,7 +688,6 @@
         'tbilisi/sborka-mebeli-tbilisi',
         'tbilisi/bytovoy-remont-tbilisi',
         'tbilisi/naveska-montazh-tbilisi',
-        'tbilisi/remont-kompyuterov-tbilisi',
         'tbilisi/gruzchiki-tbilisi',
         'tbilisi/klining-tbilisi',
         'tbilisi/dveri-zamki',
@@ -702,7 +698,6 @@
         'batumi/sborka-mebeli-batumi',
         'batumi/bytovoy-remont-batumi',
         'batumi/naveska-montazh-batumi',
-        'batumi/remont-kompyuterov-batumi',
         'batumi/gruzchiki-batumi',
         'batumi/klining-batumi',
         'batumi/dveri-zamki'
@@ -1256,19 +1251,17 @@
            же, что у донора — техника, бытовые приборы, работы по
            дому. Индексы — порядок в SERVICES. */
         /* ⚠️ Номера — позиции в SERVICES, и они съезжают при любом
-           удалении услуги. 14.12.2026 удалили кондиционеры и
-           стиральные машины: группа «Техника» указывала на
-           несуществующий индекс 10 и молча показывала бы одни
-           компьютеры. При правке SERVICES номера здесь сверять
+           удалении услуги. 14.12.2026 удалили кондиционеры,
+           стиральные машины, а затем компьютерного мастера:
+           группа «Техника» опустела и убрана целиком, номера
+           остальных съехали дважды. При правке SERVICES номера здесь сверять
            обязательно. */
         var GROUPS = [
             // Работы по дому: мастер, сантехник, электрик, мебель,
             // навеска, бытовой ремонт, двери и замки.
-            { key: 'ftHome',      idx: [0, 1, 2, 3, 5, 4, 9] },
-            // Техника: остался только компьютерный мастер.
-            { key: 'ftAppliance', idx: [6] },
+            { key: 'ftHome',      idx: [0, 1, 2, 3, 5, 4, 8] },
             // Прочие услуги по дому, не связанные с починкой.
-            { key: 'ftTech',      idx: [8, 7] }
+            { key: 'ftTech',      idx: [7, 6] }
         ];
 
         var cols = GROUPS.map(function (g) {

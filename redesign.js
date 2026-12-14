@@ -245,13 +245,11 @@
           name: { ru: 'Грузчики',           en: 'Movers',                  ge: 'მზიდავები' } },
         { icon: 'spark',  slugs: { tbilisi: 'klining-tbilisi',            batumi: 'klining-batumi' },
           name: { ru: 'Уборка / Клининг',   en: 'Cleaning',                ge: 'დასუფთავება' } },
-        // ⚠️ Ниже — три услуги без суффикса города в слаге.
+        // ⚠️ Ниже — услуга без суффикса города в слаге (было три:
+  // кондиционеры и стиральные машины удалены 14.12.2026
+  // вместе со страницами — мы не чиним бытовую технику).
         //    Так на старом сайте; выравнивать «для красоты»
         //    нельзя, это смена адреса.
-        { icon: 'snow',   slugs: { tbilisi: 'konditsionery',              batumi: 'konditsionery' },
-          name: { ru: 'Кондиционеры',       en: 'Air conditioners',        ge: 'კონდიციონერები' } },
-        { icon: 'washer', slugs: { tbilisi: 'stiralnye-mashiny',          batumi: 'stiralnye-mashiny' },
-          name: { ru: 'Стиральные машины',  en: 'Washing machines',        ge: 'სარეცხი მანქანები' } },
         { icon: 'lock',   slugs: { tbilisi: 'dveri-zamki',                batumi: 'dveri-zamki' },
           name: { ru: 'Двери и замки',      en: 'Doors and locks',         ge: 'კარები და საკეტები' } }
     ];
@@ -696,8 +694,6 @@
         'tbilisi/remont-kompyuterov-tbilisi',
         'tbilisi/gruzchiki-tbilisi',
         'tbilisi/klining-tbilisi',
-        'tbilisi/konditsionery',
-        'tbilisi/stiralnye-mashiny',
         'tbilisi/dveri-zamki',
         // Батуми
         'batumi/master-na-chas-batumi',
@@ -709,8 +705,6 @@
         'batumi/remont-kompyuterov-batumi',
         'batumi/gruzchiki-batumi',
         'batumi/klining-batumi',
-        'batumi/konditsionery',
-        'batumi/stiralnye-mashiny',
         'batumi/dveri-zamki'
     ];
 
@@ -1261,12 +1255,18 @@
            пунктов одной колонкой читаются как свалка. Группы те
            же, что у донора — техника, бытовые приборы, работы по
            дому. Индексы — порядок в SERVICES. */
+        /* ⚠️ Номера — позиции в SERVICES, и они съезжают при любом
+           удалении услуги. 14.12.2026 удалили кондиционеры и
+           стиральные машины: группа «Техника» указывала на
+           несуществующий индекс 10 и молча показывала бы одни
+           компьютеры. При правке SERVICES номера здесь сверять
+           обязательно. */
         var GROUPS = [
             // Работы по дому: мастер, сантехник, электрик, мебель,
             // навеска, бытовой ремонт, двери и замки.
-            { key: 'ftHome',      idx: [0, 1, 2, 3, 5, 4, 11] },
-            // Техника: стиралки, кондиционеры, компьютеры.
-            { key: 'ftAppliance', idx: [10, 9, 6] },
+            { key: 'ftHome',      idx: [0, 1, 2, 3, 5, 4, 9] },
+            // Техника: остался только компьютерный мастер.
+            { key: 'ftAppliance', idx: [6] },
             // Прочие услуги по дому, не связанные с починкой.
             { key: 'ftTech',      idx: [8, 7] }
         ];

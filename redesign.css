@@ -5914,8 +5914,22 @@ a.price-preview:hover .price-preview__value::after {
 }
 
 .lead-modal__close:focus-visible {
-    outline: 3px solid var(--blue-500);
-    outline-offset: 2px;
+    /* При открытии <dialog> браузер сам фокусирует крестик. Внешний
+       outline с отступом на мобильном Safari выходил за границы шапки
+       и обрезался верхним/правым краем экрана. Внутреннее кольцо
+       следует радиусу кнопки и не может обрезаться контейнером. */
+    outline: none;
+    background: var(--blue-100);
+    color: var(--blue-700);
+    box-shadow: inset 0 0 0 3px var(--blue-500);
+}
+
+/* В режиме высокой контрастности системное кольцо важнее тени. */
+@media (forced-colors: active) {
+    .lead-modal__close:focus-visible {
+        outline: 3px solid Highlight;
+        outline-offset: 2px;
+    }
 }
 
 .lead-modal__close svg {

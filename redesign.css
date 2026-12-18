@@ -362,6 +362,8 @@ h1, h2, h3, h4 {
     font-weight: 760;
     line-height: 1.08;
     letter-spacing: -0.035em;
+    /* Не оставляем одну короткую строку в многоколоночных заголовках. */
+    text-wrap: balance;
 }
 
 /* ── Шкала заголовков ────────────────────────────────────────
@@ -415,6 +417,9 @@ h4 {
 p {
     margin: 0 0 1rem;
     color: var(--muted);
+    /* fewer одиноких слов в последней строке; браузеры без поддержки
+       просто игнорируют свойство. */
+    text-wrap: pretty;
 }
 
 /* ============================================================
@@ -511,15 +516,16 @@ p {
 }
 
 .logo__sub {
-    font-size: 0.6rem;
+    font-size: 0.72rem;
     font-weight: 600;
-    letter-spacing: 0.1em;
+    letter-spacing: 0.03em;
     text-transform: uppercase;
     color: var(--muted-2);
     /* ⚠️ Зазор обязателен: line-height 1.05 у .logo__text ставит
        строки вплотную, и подпись прилипает к названию — замеренный
        просвет был 0 px. 6 px — значение донора. */
-    margin-top: 6px;
+    margin-top: 5px;
+    line-height: 1.15;
 }
 
 .site-nav {
@@ -1250,6 +1256,22 @@ p {
     text-transform: uppercase;
 }
 
+/* Не каждый блок заслуживает отдельного надзаголовка. Оставляем три
+   смысловых ориентира — услуги и цены, как это работает, отзывы.
+   Остальные дублируют H2 и создавали одинаковый шум на каждом экране;
+   правило общее, поэтому динамические блоки на лендингах тоже молчат. */
+.hero .hero__eyebrow,
+.section-head__eyebrow,
+.task-cta .task-cta__eyebrow {
+    display: none;
+}
+
+#services .section-head__eyebrow,
+#how .section-head__eyebrow,
+#reviews .section-head__eyebrow {
+    display: inline-flex;
+}
+
 /* Короткая черта перед надзаголовком — приём донора, заменяет
    собой иконку и держит левый край блока. */
 .section-head__eyebrow::before {
@@ -1455,6 +1477,15 @@ p {
     height: 18px;
     flex: 0 0 auto;
     color: var(--green-500);
+}
+
+/* Узкий десктоп: четыре переведённых преимущества шире колонки hero
+   (особенно грузинские и русские строки). На главных и хабах Батуми
+   складываем их в одну колонку до 1200 px — контент не наезжает на фото. */
+@media (min-width: 1025px) and (max-width: 1200px) {
+    .hero__perks--stack {
+        grid-template-columns: 1fr;
+    }
 }
 
 /* ── Правая колонка: фото с всплывающей карточкой ────────── */
@@ -2737,8 +2768,21 @@ body.modal-open {
 
 .v-float-form__row {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    /* Поле и кнопка всегда один под другим: честная подпись
+       «Оставить WhatsApp для расчёта» длиннее прежней «Узнать
+       стоимость», и в двух колонках она оставляла полю около 100 px
+       даже на десктопе. */
+    grid-template-columns: minmax(0, 1fr);
     gap: 10px;
+}
+
+.v-float-form__error {
+    margin: 8px 0 0;
+    color: #b42318;
+    font-size: 0.82rem;
+    font-weight: 600;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
 }
 
 .v-float-form .form-control {
@@ -2753,16 +2797,25 @@ body.modal-open {
     background: var(--soft);
 }
 
+.v-float-form .form-control.is-hero-invalid {
+    border-color: #c0362c;
+    background: #fff6f5;
+}
+
+.v-float-form .form-control.is-hero-invalid:focus {
+    border-color: #c0362c;
+    box-shadow: 0 0 0 3px rgba(224, 87, 74, 0.16);
+}
+
 .v-float-form .v-button {
-    height: 48px;
-    /* Поля уже общих 22px: кнопка делит строку с полем пополам,
-       и при широкой подписи текст переносился на две строки. */
-    padding: 0 14px;
-    /* ⚠️ Подпись в одну строку. Без этого «Узнать стоимость»
-       ломалось пополам, а при фиксированной высоте 48 px вторая
-       строка вылезала за кнопку. Английский и грузинский
-       варианты ещё длиннее. */
-    white-space: nowrap;
+    height: auto;
+    min-height: 48px;
+    padding: 10px 14px;
+    /* В узкой колонке длинная подпись (особенно грузинская) может
+       перенестись; фиксированная высота 48 px её бы обрезала. */
+    white-space: normal;
+    line-height: 1.25;
+    text-wrap: balance;
 }
 
 .v-float-form .v-button svg {
@@ -2872,12 +2925,6 @@ body.modal-open {
         margin-top: 1rem;
     }
 
-    /* Поле и кнопка в столбик: рядом они по 50%, и на узком
-       экране в кнопку не влезает даже русский текст. */
-    .v-float-form__row {
-        grid-template-columns: 1fr;
-    }
-
     .v-actions .v-button {
         width: 100%;
         justify-content: center;
@@ -2945,13 +2992,12 @@ body.modal-open {
     padding: 64px 0;
 }
 
-/* Шапка: слева оценка, справа кнопки. На узких экранах
-   колонки схлопываются в одну (см. медиазапросы ниже). */
 /* Шапка блока — тёмная карточка, как у финального призыва
-   (.final-cta__card): слева текст с оценкой, справа пара кнопок.
-   Раньше здесь была светлая строка «оценка слева, кнопки
-   справа» — кнопки висели над карточками сами по себе, без
-   объяснения, куда ведут.
+   (.final-cta__card): слева крупная оценка и цитаты, справа главная
+   ссылка на Google и тихая ссылка «написать отзыв». Раньше первым
+   читался призыв «Ваше мнение важно» и большая кнопка написать отзыв,
+   хотя потенциальный клиент ещё не пользовался сервисом: доказательство
+   уходило на второй план. Теперь первым видно 4,9 и подтверждение.
    ⚠️ Тёмный фон здесь не копия, а необходимость: секция стоит на
    сером (--soft), и светлая карточка на нём не отделялась бы от
    подложки — ровно поэтому .button--primary на тёмно-синем
@@ -2972,15 +3018,6 @@ body.modal-open {
     min-width: 0;
 }
 
-.reviews__head-title {
-    margin: 0 0 0.6rem;
-    color: var(--white);
-    font-size: 1.85rem;
-    font-weight: 760;
-    line-height: 1.15;
-    letter-spacing: -0.03em;
-}
-
 .reviews__head-sub {
     margin: 0;
     max-width: 44em;
@@ -2991,16 +3028,17 @@ body.modal-open {
 .reviews__score {
     display: flex;
     align-items: center;
-    gap: 0.6rem;
-    margin-bottom: 0.75rem;
+    gap: 0.75rem;
+    margin-bottom: 0.6rem;
 }
 
 .reviews__score-num {
     color: var(--white);
-    font-size: 2.1rem;
-    font-weight: 760;
-    letter-spacing: -0.04em;
-    line-height: 1;
+    font-size: clamp(2.8rem, 4vw, 3.6rem);
+    font-weight: 800;
+    letter-spacing: -0.055em;
+    line-height: 0.9;
+    font-variant-numeric: tabular-nums;
 }
 
 .reviews__score-meta {
@@ -3013,7 +3051,7 @@ body.modal-open {
    вместе с текстом и не тянут лишний запрос. */
 .reviews__stars {
     color: var(--amber-500);
-    font-size: 1.05rem;
+    font-size: 1.15rem;
     letter-spacing: 2px;
     line-height: 1;
 }
@@ -3033,26 +3071,40 @@ body.modal-open {
     color: var(--white);
 }
 
-/* Пара кнопок равной ширины — тем же приёмом, что в финальном
-   призыве: подписи разной длины («Посмотреть отзывы» против
-   «Написать отзыв»), и без сетки пара смотрелась бы случайной.
-   ⚠️ minmax(0, …), а не 1fr: от 1fr минимумом колонки становится
-   ширина подписи, и колонки снова разъезжаются. */
+/* Главная ссылка ведёт к доказательствам — отзывам в Google.
+   «Написать отзыв» остаётся доступным, но тихой второстепенной
+   ссылкой: потенциальный клиент ещё не пользовался сервисом. */
 .reviews__actions {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: 0.85rem;
-    min-width: 430px;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.65rem;
+    min-width: 240px;
 }
 
 .reviews__actions .button {
-    /* Кегль и поля ужаты заранее, как в .final-cta__buttons:
-       «Посмотреть отзывы» со стрелкой в половину колонки иначе
-       уходит на вторую строку. */
-    white-space: normal;
-    padding-left: 18px;
-    padding-right: 18px;
-    font-size: 0.95rem;
+    width: 100%;
+    white-space: nowrap;
+}
+
+.reviews__write-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    align-self: center;
+    min-height: 44px;
+    padding: 6px 10px;
+    color: rgba(255, 255, 255, 0.7);
+    font-size: 0.9rem;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+    transition: color 0.2s var(--ease);
+}
+
+.reviews__write-link:hover,
+.reviews__write-link:focus-visible {
+    color: var(--white);
 }
 
 .reviews__grid {
@@ -3168,6 +3220,14 @@ body.modal-open {
     line-height: 1.55;
 }
 
+/* Короткие абзацы в узких колонках: balance распределяет строки
+   ровнее и не оставляет последнее слово сиротой. */
+.step-card p,
+.review-card__reply-text,
+.reviews__head-sub {
+    text-wrap: balance;
+}
+
 @media (max-width: 1024px) {
     .reviews__grid {
         grid-template-columns: repeat(2, 1fr);
@@ -3192,7 +3252,19 @@ body.modal-open {
     }
 
     .reviews__actions {
+        flex-direction: row;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.5rem 1.25rem;
         min-width: 0;
+    }
+
+    .reviews__actions .button {
+        width: auto;
+    }
+
+    .reviews__write-link {
+        align-self: auto;
     }
 }
 
@@ -3205,10 +3277,6 @@ body.modal-open {
         padding: 28px 22px;
     }
 
-    .reviews__head-title {
-        font-size: 1.5rem;
-    }
-
     .reviews__grid {
         grid-template-columns: 1fr;
     }
@@ -3218,14 +3286,22 @@ body.modal-open {
     }
 }
 
-/* Пара кнопок в строку не помещается — ставим в столбик, во всю
-   ширину, чтобы в них попадали пальцем.
-   ⚠️ Точка 620 px, а не 768: до неё пара ещё помещается рядом, и
-   две кнопки в столбик занимали бы пол-экрана зря. Та же
-   граница, что у .final-cta__buttons. */
+/* На узком телефоне главная кнопка занимает ширину колонки,
+   тихая ссылка остаётся под ней по центру. */
 @media (max-width: 620px) {
     .reviews__actions {
-        grid-template-columns: 1fr;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0.35rem;
+    }
+
+    .reviews__actions .button {
+        width: 100%;
+        white-space: normal;
+    }
+
+    .reviews__write-link {
+        align-self: center;
     }
 
     /* Подпись «7 отзывов на Google Картах» уходит под цифру.
@@ -3260,6 +3336,21 @@ body.modal-open {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
     gap: 1.1rem;
+}
+
+/* Пояснение к ценам стоит под единой сеткой услуг, а не в отдельной
+   дублирующей секции. Текстовая строка + существующий .price-cta дают
+   один срединный призыв без второй сетки карточек. */
+.services-price-note {
+    max-width: 72ch;
+    margin: 1.35rem 0 0;
+    color: var(--muted);
+    font-size: 0.93rem;
+    line-height: 1.6;
+}
+
+.services-price-note + .price-cta {
+    margin-bottom: 0;
 }
 
 .service-card {
@@ -3611,6 +3702,67 @@ body.modal-open {
 /* ============================================================
    Форма заявки
    ============================================================ */
+
+.lead-cta-card {
+    /* Форма по-прежнему открывается в диалоге. На её прежнем месте —
+       законченный призыв, а не одинокая растянутая кнопка. */
+    width: 100%;
+    max-width: 470px;
+    min-width: 0;
+    justify-self: center;
+    align-self: center;
+    padding: 30px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    background: var(--white);
+    box-shadow: var(--shadow-md);
+    text-align: center;
+}
+
+.lead-cta-card__title {
+    margin: 0 0 0.65rem;
+    color: var(--ink);
+    font-size: 1.45rem;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+}
+
+.lead-cta-card__text {
+    max-width: 38ch;
+    margin: 0 auto 1.3rem;
+    color: var(--muted);
+    font-size: 0.98rem;
+    line-height: 1.6;
+}
+
+.lead-cta-card__action {
+    display: flex;
+    justify-content: center;
+}
+
+.lead-cta-card__button {
+    width: auto;
+    max-width: 100%;
+    justify-content: center;
+    /* Грузинская подпись длиннее: на узком экране разрешаем перенос,
+       иначе min-content кнопки распирает карточку за пределы колонки. */
+    white-space: normal;
+}
+
+.lead-cta-card__note {
+    margin: 1rem 0 0;
+    color: var(--muted);
+    font-size: 0.82rem;
+    line-height: 1.45;
+}
+
+@media (max-width: 1024px) {
+    .lead-cta-card {
+        justify-self: start;
+        max-width: 560px;
+        padding: 26px 24px;
+    }
+}
 
 .lead-form {
     padding: 30px;
@@ -4404,11 +4556,15 @@ html[lang="ka"] .final-cta__buttons .button {
    ⚠️ Отдельный порог, а не общий с 420 px: на 360-420 подпись
    помещается на всех трёх языках, и прятать её там незачем. */
 
-@media (max-width: 340px) {
-    /* Грузинское «სერვისი სახლისთვის» вдвое длиннее русского и
-       распирает шапку. Убираем подпись, название остаётся. */
+@media (max-width: 360px) {
+    /* Подпись остаётся под логотипом на всех ширинах (решение
+       владельца): на самых узких экранах чуть ужимаем трекинг, а
+       длинная грузинская строка переносится по пробелу, а не прячется. */
     .logo__sub {
-        display: none;
+        max-width: 124px;
+        font-size: 0.7rem;
+        letter-spacing: 0.015em;
+        line-height: 1.12;
     }
 
     /* Переноса «.ge» на вторую строку больше нет: прежде здесь на
@@ -4456,6 +4612,49 @@ html[lang="ka"] .final-cta__buttons .button {
     margin-bottom: 0.85rem;
 }
 
+/* Постоянные подписи и смысловые группы полной формы. Раньше подписью
+   служил placeholder: он исчезал после первого символа, а «Телефон» над
+   пустым полем создавал ложное впечатление, что его достаточно. */
+.lead-form__label {
+    display: block;
+    margin: 0 0 0.38rem;
+    color: var(--ink);
+    font-size: 0.86rem;
+    font-weight: 700;
+    line-height: 1.3;
+}
+
+.lead-form__label[hidden] {
+    display: none;
+}
+
+.lead-form__required {
+    color: #b42318;
+}
+
+.lead-form__group-title {
+    margin: 1.5rem 0 0.75rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--line);
+    color: var(--ink);
+    font-size: 1.04rem;
+    font-weight: 760;
+    line-height: 1.3;
+}
+
+.lead-form__group-title:first-of-type {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
+}
+
+.lead-form__group-note {
+    margin: 0 0 0.9rem;
+    color: var(--muted);
+    font-size: 0.87rem;
+    line-height: 1.5;
+}
+
 /* «ИЛИ» между Telegram и WhatsApp: разделитель, а не заголовок. */
 .lead-form__or {
     margin: 0.2rem 0 0.85rem;
@@ -4474,7 +4673,10 @@ html[lang="ka"] .final-cta__buttons .button {
     display: flex;
     align-items: flex-start;
     gap: 10px;
-    margin-bottom: 0.7rem;
+    /* Хит-зона всей строки — минимум 44 px, а не 21 px вокруг квадрата. */
+    min-height: 44px;
+    margin-bottom: 0.25rem;
+    padding: 9px 0;
     color: var(--muted);
     font-size: 0.87rem;
     line-height: 1.45;
@@ -4492,6 +4694,7 @@ html[lang="ka"] .final-cta__buttons .button {
 }
 
 .lead-form__consent a {
+    position: relative;
     color: var(--blue-600);
     text-decoration: underline;
 }
@@ -4533,7 +4736,11 @@ html[lang="ka"] .final-cta__buttons .button {
 }
 
 .lead-photo-btn {
-    padding: 7px 14px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 9px 16px;
     border: 1px solid var(--line);
     border-radius: 9px;
     background: var(--white);
@@ -5216,6 +5423,7 @@ a.price-preview:hover .price-preview__value::after {
 }
 
 .why-card {
+    position: relative;
     padding: 22px 20px;
     border: 1px solid var(--line);
     border-radius: var(--radius-md);
@@ -5224,30 +5432,39 @@ a.price-preview:hover .price-preview__value::after {
 }
 
 .why-card__icon {
-    display: grid;
-    place-items: center;
-    width: 44px;
-    height: 44px;
-    margin-bottom: 0.9rem;
-    border-radius: 12px;
-    background: var(--blue-100);
+    /* Иконка больше не отдельная плашка над заголовком: она стоит
+       в одной строке с ним, у правого края карточки. Заголовок получает
+       правый резерв, чтобы длинное слово не наехало на значок. */
+    position: absolute;
+    top: 22px;
+    right: 20px;
+    display: block;
+    width: 24px;
+    height: 24px;
+    margin: 0;
     color: var(--blue-700);
 }
 
 .why-card__icon svg {
+    display: block;
     width: 22px;
     height: 22px;
 }
 
 .why-card h3 {
     margin: 0 0 0.35rem;
+    padding-right: 2rem;
     font-size: 1.02rem;
+    line-height: 1.3;
 }
 
 .why-card p {
     margin: 0;
     font-size: 0.88rem;
     line-height: 1.55;
+    /* Короткие абзацы в узкой колонке: balance не даёт последнему
+       слову повиснуть отдельной строкой. */
+    text-wrap: balance;
 }
 
 /* ============================================================
@@ -5401,18 +5618,18 @@ a.price-preview:hover .price-preview__value::after {
         }
 
 /* ── Плавающие кнопки связи: WhatsApp и Telegram ────────────
-   На десктопе и планшете — две кнопки в ряд в правом нижнем
-   углу. На телефоне (<768px) — полная ширина внизу, с зазором и
-   безопасной зоной.
-   Отступ снизу у страницы задаёт JS по фактической высоте
-   панели — здесь его дублировать нельзя, иначе два источника
-   разойдутся при смене кегля. */
+   Только мобильные/планшет до 768 px. На десктопе связь уже есть в
+   шапке, меню и подвале, а фиксированная полоса там перекрывала
+   карточки и тексты. На узком экране — компактная капсула в правом
+   нижнем углу; при скролле вниз она уезжает, при скролле вверх или
+   у конца страницы возвращается (класс is-hidden ставит redesign.js).
+   Отступ снизу у страницы задаёт CSS в том же медиазапросе. */
 .contact-bar {
     position: fixed;
     right: 16px;
     bottom: 16px;
     z-index: 60;
-    display: flex;
+    display: none;
     flex-direction: row;
     align-items: stretch;
     /* Кнопки вплотную, полоса скруглена по краям контейнера —
@@ -5535,14 +5752,25 @@ a.price-preview:hover .price-preview__value::after {
     }
 
     .contact-bar {
-        left: var(--contact-bar-gap);
+        display: flex;
+        left: auto;
         right: var(--contact-bar-gap);
         bottom: calc(var(--contact-bar-gap) + env(safe-area-inset-bottom, 0px));
+        width: auto;
+        max-width: calc(100vw - var(--contact-bar-gap) * 2);
         flex-direction: row;
         gap: 0;
         overflow: hidden;
-        border-radius: var(--radius-sm);
-        box-shadow: 0 6px 20px rgba(4, 16, 39, 0.3);
+        border-radius: 999px;
+        box-shadow: 0 8px 24px rgba(4, 16, 39, 0.28);
+        transition: transform 0.24s var(--ease), opacity 0.2s var(--ease);
+    }
+
+    .contact-bar.is-hidden {
+        opacity: 0;
+        transform: translateY(calc(100% + var(--contact-bar-gap)
+                                  + env(safe-area-inset-bottom, 0px)));
+        pointer-events: none;
     }
 
     /* Отступ под панель. Класс вешает JS при её вставке.
@@ -5554,9 +5782,10 @@ a.price-preview:hover .price-preview__value::after {
     }
 
     .contact-bar__btn {
-        flex: 1 1 50%;
+        flex: 0 0 auto;
+        min-width: 52px;
         min-height: 52px;
-        padding: 10px 8px;
+        padding: 10px 14px;
         border-radius: 0;
         box-shadow: none;
     }
@@ -6412,6 +6641,9 @@ a.price-preview:hover .price-preview__value::after {
         flex-direction: column;
         align-items: flex-start;
         gap: 1.2rem;
+        /* Чуть шире текстовая строка: «предварительная оценка?» на
+           390 px больше не оставляет «оценка?» одну на второй строке. */
+        padding: 18px 20px;
     }
 
     .est-card__btn {

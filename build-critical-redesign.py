@@ -72,7 +72,8 @@ CRITICAL = {
     # hero главных страниц
     '.hero', '.hero h1', '.hero__cta', '.hero__cta .button', '.hero__eyebrow',
     '.hero__eyebrow::before', '.hero__form', '.hero__grid', '.hero__lead',
-    '.hero__media', '.hero__perks', '.hero__perks li', '.hero__perks svg',
+    '.hero__media', '.hero__perks', '.hero__perks--stack',
+    '.hero__perks li', '.hero__perks svg',
     '.hero__photo', '.hero__price', '.hero__price:hover',
     '.hero__price:hover .hero__price__more svg', '.hero__price__label',
     '.hero__price__more', '.hero__price__more svg', '.hero__price__value',
@@ -86,6 +87,8 @@ CRITICAL = {
     '.v-button::after', '.v-button:hover',
     '.v-consent', '.v-consent a', '.v-consent a:hover', '.v-consent input',
     '.v-float-form', '.v-float-form .form-control', '.v-float-form .v-button',
+    '.v-float-form__error', '.v-float-form .form-control.is-hero-invalid',
+    '.v-float-form .form-control.is-hero-invalid:focus',
     '.v-float-form .v-button svg', '.v-float-form h2', '.v-float-form__row',
     '.v-float-form__sub',
     # быстрая цена

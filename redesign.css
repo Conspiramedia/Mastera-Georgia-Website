@@ -2719,6 +2719,22 @@ body.modal-open {
     opacity: 0.8;
 }
 
+.v-hero-note + .v-hero-note {
+    margin-top: 9px;
+}
+
+.v-hero-note--pay {
+    color: #d5e7ff;
+    font-weight: 600;
+}
+
+/* Верхний kicker лендинга повторял город и работал как третий надзаголовок
+   после того, как на главной мы оставили только смысловые. Убираем его;
+   контекст уже задан хлебными крошками, H1 и ценой. */
+.v-hero .v-kicker {
+    display: none;
+}
+
 /* ── Правая колонка: фото + форма поверх ─────────────────── */
 
 .v-hero-media {
@@ -5291,6 +5307,7 @@ a.price-preview:hover .price-preview__value::after {
     color: var(--muted);
     font-size: 0.97rem;
     line-height: 1.62;
+    text-wrap: pretty;
 }
 
 .works-list li:last-child {
@@ -5352,7 +5369,7 @@ a.price-preview:hover .price-preview__value::after {
    к размеру шрифта и переживёт смену типографики. */
 
 .prose {
-    max-width: 72ch;
+    max-width: 66ch;
     color: var(--muted);
     font-size: 1rem;
     line-height: 1.72;

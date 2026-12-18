@@ -1439,51 +1439,50 @@
        прокручивали к ней, и с первого экрана человек проезжал мимо
        всего содержимого, теряя по дороге намерение.
 
-       ⚠️ Форма сюда ПЕРЕНОСИТСЯ, а не копируется. Копия означала бы
-       два элемента с id="clientLeadForm" на странице: по этому id
-       в script.js висят и обработчик отправки, и подстановка
-       района, и блок загрузки фото, а getElementById возвращает
-       только ПЕРВЫЙ найденный. Половина кнопок осталась бы без
-       обработчика, а вторая слала бы заявку дважды. Поэтому узел
-       один и тот же, он просто переезжает между секцией и окном.
+       Окно — нативный <dialog>. showModal() сам выводит его верхним
+       слоем (выше шапки, exit-intent и z-index-ловушек), удерживает
+       фокус внутри, закрывает по Esc и возвращает фокус на кнопку,
+       с которой открыли. Наконец, закрытие синхронное: прежний
+       setTimeout на 200 мс мог спрятать уже заново открытое окно,
+       если человек успевал нажать кнопку повторно.
 
-       Из-за переезда окно собирается по событию load: к этому
-       моменту script.js уже навесил обработчики и достроил форму
-       (районы, фото). Переносить раньше — значит переносить
-       полуфабрикат. */
+       ⚠️ Форма переносится в диалог ОДИН РАЗ при сборке и больше
+       никуда не переезжает. Копировать её нельзя: по id
+       clientLeadForm в script.js висят обработчик отправки, районы,
+       фото и валидаторы, а getElementById вернул бы только первую
+       копию. На месте формы в секции #lead остаётся кнопка, которая
+       открывает диалог: иначе секция осталась бы без действия.
+
+       Сборка идёт по load: к этому моменту script.js уже навесил
+       обработчики и достроил форму (районы, фото). */
 
     function buildLeadModal() {
         var form = document.getElementById('clientLeadForm');
         if (!form) return;
 
-        // Место, откуда форму забрали: пустой якорь, по которому её
-        // потом возвращают. Без него порядок блоков в секции #lead
-        // сломался бы — форма встала бы в конец.
-        var home = document.createComment('lead-form-home');
-        form.parentNode.insertBefore(home, form);
-
-        var modal = document.createElement('div');
+        var modal = document.createElement('dialog');
         modal.className = 'lead-modal';
         modal.id = 'clientLeadFormModal';
-        modal.setAttribute('role', 'dialog');
-        modal.setAttribute('aria-modal', 'true');
-        modal.setAttribute('aria-label', t('leadTitle'));
-        modal.hidden = true;
+        modal.setAttribute('aria-labelledby', 'leadModalTitle');
+        modal.setAttribute('aria-describedby', 'leadModalLead');
 
         var cityNow = currentCity();
 
         modal.innerHTML =
-            '<div class="lead-modal__backdrop" data-close></div>' +
             '<div class="lead-modal__window">' +
-              '<button type="button" class="lead-modal__close" data-close aria-label="' + t('close') + '">' +
-                '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" ' +
-                'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
-                '<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>' +
-              '</button>' +
+              '<div class="lead-modal__head">' +
+                '<div class="lead-modal__heading">' +
+                  '<div class="section-head__eyebrow">' + t('leadEyebrow') + '</div>' +
+                  '<h2 class="lead-modal__title" id="leadModalTitle">' + t('leadTitle') + '</h2>' +
+                '</div>' +
+                '<button type="button" class="lead-modal__close" aria-label="' + t('close') + '">' +
+                  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" ' +
+                  'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+                  '<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>' +
+                '</button>' +
+              '</div>' +
               '<div class="lead-modal__scroll">' +
-                '<div class="section-head__eyebrow">' + t('leadEyebrow') + '</div>' +
-                '<h2 class="lead-modal__title">' + t('leadTitle') + '</h2>' +
-                '<p class="lead-modal__lead">' + t('leadLead') + '</p>' +
+                '<p class="lead-modal__lead" id="leadModalLead">' + t('leadLead') + '</p>' +
                 /* Город показываем всегда, даже когда он уже выбран:
                    человек должен видеть, куда поедет мастер. Кнопка
                    открывает ту же модалку городов, что и в шапке —
@@ -1512,53 +1511,71 @@
         document.body.appendChild(modal);
 
         var slot = modal.querySelector('.lead-modal__slot');
-        var lastFocus = null;
+        var scrollArea = modal.querySelector('.lead-modal__scroll');
+        var closeBtn = modal.querySelector('.lead-modal__close');
+
+        // Вместо формы в секции #lead оставляем кнопку-открывашку.
+        // Она стоит на прежнем месте формы, до того как узел уедет
+        // в диалог, и работает через тот же делегированный клик.
+        var opener = document.createElement('button');
+        opener.type = 'button';
+        opener.className = 'button button--primary button--large';
+        opener.setAttribute('data-open-lead', '');
+        opener.setAttribute('aria-haspopup', 'dialog');
+        opener.textContent = t('finalBtn');
+        form.parentNode.insertBefore(opener, form);
+
+        slot.appendChild(form);
+        form.classList.add('lead-form--modal');
+        document.documentElement.classList.add('lead-dialog-ready');
+
+        var isOpen = false;
 
         function open(e) {
             if (e) e.preventDefault();
-            lastFocus = document.activeElement;
-            slot.appendChild(form);
-            // Кнопка отправки в окне — по содержимому, а не во всю
-            // ширину: в узком окне растянутая кнопка выглядит
-            // тяжёлой. В секции #lead она остаётся широкой.
-            form.classList.add('lead-form--modal');
-            modal.hidden = false;
+            if (modal.open) return;
+
+            // showModal сам ставит окно в top layer, переводит фон в
+            // inert и отдаёт фокус первому элементу (нашему крестику,
+            // а не полю ввода): на телефоне клавиатура не выскакивает
+            // за секунду до того, как человек прочитал заголовок.
+            modal.showModal();
+            isOpen = true;
             lockScroll();
-            // Пересчёт стилей вместо requestAnimationFrame — тот же
-            // приём, что в модалке городов: в фоновой вкладке кадры
-            // не выдаются и окно осталось бы прозрачным.
-            void modal.offsetHeight;
-            modal.classList.add('is-open');
-            var first = form.querySelector('input, select, textarea');
-            if (first) first.focus();
+            // Новый сеанс начинается с шапки. Ставить scrollTop ДО
+            // showModal поздно: у display:none прокрутка не сбрасывается,
+            // и окно открывалось бы сразу на нижнем поле прошлого раза.
+            scrollArea.scrollTop = 0;
+        }
+
+        // Закрываем синхронно: отложенный setTimeout здесь был бы
+        // гонкой. Нажал крестик, за 200 мс открыл форму снова — и
+        // старый таймер прятал бы уже новое окно, а блокировка
+        // прокрутки оставалась бы включённой до перезагрузки.
+        // cleanup отдельно от close(): нативный Esc и close() из
+        // script.js приходят сюда через событие close.
+        function finishClose() {
+            if (!isOpen) return;
+            isOpen = false;
+            unlockScroll();
         }
 
         function close() {
-            modal.classList.remove('is-open');
-            unlockScroll();
-            setTimeout(function () {
-                modal.hidden = true;
-                // Форма возвращается на своё место в секции #lead.
-                // Держать её в скрытом окне нельзя: без этого
-                // прокрутка к #lead приводила бы к пустой секции.
-                form.classList.remove('lead-form--modal');
-                if (home.parentNode) home.parentNode.insertBefore(form, home.nextSibling);
-            }, 200);
-            if (lastFocus && lastFocus.focus) lastFocus.focus();
+            if (!modal.open) return;
+            modal.close();
+            // Не ждём события close: при отправке формы следом
+            // открывается благодарность со своим scroll-lock, и
+            // отложенный unlock затёр бы её inline-стили.
+            finishClose();
         }
 
         /* Какие кнопки открывают окно.
 
-           ⚠️ НЕ все ссылки на #lead: пункт «Заявка» во внутренней
-           навигации лендинга (.v-jumpbar) и ссылки в подвале — это
-           оглавление страницы, от них ждут прокрутки, а не окна.
-           Окно вешаем на призывы к действию: шапка, первый экран,
-           блок цен, финальный призыв.
-
-           ⚠️ Класс навигации именно .v-jumpbar. Проверено по
-           разметке: .v-subnav на сайте нет вовсе, и guard по нему
-           молча не срабатывал бы — пункт оглавления открывал бы
-           окно вместо прокрутки.
+           Теперь форма постоянно живёт только в диалоге, поэтому
+           открывать его должна КАЖДАЯ ссылка на #lead этой страницы:
+           раньше подвал и оглавление оставляли для обычной прокрутки,
+           но прокрутили бы к секции, где формы уже нет. Исключение
+           одно — ссылка на #lead другой страницы: её отдаём браузеру.
 
            Слушаем на document, потому что часть кнопок (мобильное
            меню, нижняя панель связи, новые блоки ниже) создаётся
@@ -1621,14 +1638,6 @@
                     }
                 }
             }
-            // Оглавление и подвал — обычная прокрутка.
-            // ⚠️ .v-jumpbar в разметке больше нет: полосу быстрых
-            // ссылок убрали 16.11.2026 как дубль бургера (её пункты
-            // «Районы» и «Вопросы» повторяли меню, «Заявка» —
-            // кнопку шапки, а «Цены» переехали в меню). Проверку
-            // оставляем: она ничего не стоит и вернёт прежнее
-            // поведение, если полосу когда-нибудь вернут.
-            if (a.closest('.v-jumpbar') || a.closest('.site-footer')) return;
             // Ссылка на форму ДРУГОЙ страницы (/ru/#lead с лендинга):
             // пусть браузер уходит по ней, формы здесь может не быть.
             var href = a.getAttribute('href') || '';
@@ -1636,33 +1645,39 @@
             open(e);
         });
 
-        /* ⚠️ Идём по родителям руками, а не через closest.
-           Клик по крестику приходит не на кнопку, а на <line>
-           внутри её <svg>, а у SVG-элементов closest появился
-           поздно (в Safari — с iOS 15): на старом телефоне
-           выражение бросало бы исключение раньше проверки, и
-           крестик не закрывал бы окно вообще. hasAttribute по той
-           же причине вызываем только там, где он точно есть. */
-        modal.addEventListener('click', function (e) {
-            var n = e.target;
-            while (n && n !== modal) {
-                if (n.getAttribute && n.getAttribute('data-close') !== null) {
-                    close();
-                    return;
-                }
-                n = n.parentNode;
-            }
+        // Крестик — обычный <button>; клик по <line> внутри SVG
+        // всплывает до него, поэтому closest() на SVG не нужен.
+        closeBtn.addEventListener('click', close);
+        modal.addEventListener('close', function () {
+            // Событие close приходит асинхронно. Если человек уже успел
+            // открыть окно снова, это событие относится к прошлому
+            // закрытию и снимать блокировку у нового окна нельзя.
+            if (modal.open) return;
+            finishClose();
         });
-        document.addEventListener('keydown', function (e) {
-            if (e.key === 'Escape' && !modal.hidden) close();
+
+        // Клик по подложке приходит на сам <dialog>: окно занимает
+        // весь экран, а .lead-modal__window — только его центр.
+        modal.addEventListener('click', function (e) {
+            if (e.target === modal) close();
         });
 
         /* Окно благодарности показывает script.js после успешной
-           отправки. Если заявку отправили из окна, его надо
-           закрыть — иначе благодарность встанет поверх формы.
-           Следим за появлением #thankYouModal: прямого вызова
-           между файлами нет и заводить его незачем. */
+           отправки. Закрываем диалог до показа благодарности.
+           Прямой вызов между файлами не заводим: событие уже есть. */
         document.addEventListener('mastera:lead-sent', close);
+
+        // Перешли с другой страницы по /ru/#lead (или открыли такую
+        // ссылку): браузер к моменту load уже прокрутил к секции,
+        // но форма теперь в диалоге. Открываем его и убираем якорь
+        // из адресной строки, чтобы возврат «Назад» не открывал окно
+        // повторно уже после закрытия.
+        if (location.hash === '#lead') {
+            try {
+                history.replaceState(null, '', location.pathname + location.search);
+            } catch (err) { /* file:// и строгие политики — не критично */ }
+            open();
+        }
     }
 
     /* ── Блоки-призывы по странице ───────────────────────────
@@ -2163,12 +2178,10 @@
         var pill = document.querySelector('.city-pill');
         if (!pill) return;
 
-        var modal = document.createElement('div');
+        var modal = document.createElement('dialog');
         modal.className = 'city-modal';
-        modal.setAttribute('role', 'dialog');
-        modal.setAttribute('aria-modal', 'true');
-        modal.setAttribute('aria-label', t('chooseCity'));
-        modal.hidden = true;
+        modal.setAttribute('aria-labelledby', 'cityModalTitle');
+        modal.setAttribute('aria-describedby', 'cityModalLead');
 
         var cards = CITIES.map(function (c) {
             var isNow = c.slug === currentCity().slug;
@@ -2237,7 +2250,6 @@
         }).join('');
 
         modal.innerHTML =
-            '<div class="city-modal__backdrop" data-close></div>' +
             '<div class="city-modal__window">' +
               '<button type="button" class="city-modal__close" data-close aria-label="' + t('close') + '">' +
                 '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" ' +
@@ -2245,37 +2257,35 @@
                 '<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>' +
               '</button>' +
               '<div class="section-head__eyebrow">' + t('geo') + '</div>' +
-              '<h2 class="city-modal__title">' + t('chooseCity') + '</h2>' +
-              '<p class="city-modal__lead">' + t('cityLead') + '</p>' +
+              '<h2 class="city-modal__title" id="cityModalTitle">' + t('chooseCity') + '</h2>' +
+              '<p class="city-modal__lead" id="cityModalLead">' + t('cityLead') + '</p>' +
               '<div class="city-modal__grid">' + cards + '</div>' +
             '</div>';
 
         document.body.appendChild(modal);
 
-        var lastFocus = null;
-
         function open(e) {
             if (e) e.preventDefault();
-            lastFocus = document.activeElement;
-            modal.hidden = false;
+            if (modal.open) return;
+            modal.showModal();
             // Страница под окном не должна прокручиваться.
             lockScroll();
-            // ⚠️ Пересчёт стилей вместо requestAnimationFrame: в
-            // фоновой вкладке кадры не выдаются и обратный вызов
-            // не приходит — окно остаётся прозрачным навсегда.
-            void modal.offsetHeight;
-            modal.classList.add('is-open');
             var first = modal.querySelector('.city-card');
             if (first) first.focus();
         }
 
         function close() {
-            modal.classList.remove('is-open');
-            unlockScroll();
-            // Ждём конца перехода, иначе окно исчезнет рывком.
-            setTimeout(function () { modal.hidden = true; }, 200);
-            if (lastFocus) lastFocus.focus();
+            if (modal.open) modal.close();
         }
+
+        // Нативный Esc тоже приходит сюда событием close. Один выход
+        // из парного lockScroll() на каждое закрытие, без таймеров.
+        modal.addEventListener('close', function () {
+            // Как и у окна заявки: старое событие close могло прийти
+            // уже после повторного открытия. Пока диалог открыт, не
+            // трогаем общий счётчик блокировки прокрутки.
+            if (!modal.open) unlockScroll();
+        });
 
         pill.addEventListener('click', open);
 
@@ -2287,8 +2297,17 @@
         });
 
         modal.addEventListener('click', function (e) {
-            if (e.target.hasAttribute('data-close') ||
-                e.target.closest('[data-close]')) { close(); return; }
+            // Подложка теперь ::backdrop, а клик по ней приходит на сам
+            // <dialog> (окно занимает весь экран).
+            if (e.target === modal) { close(); return; }
+            var n = e.target;
+            while (n && n !== modal) {
+                if (n.getAttribute && n.getAttribute('data-close') !== null) {
+                    close();
+                    return;
+                }
+                n = n.parentNode;
+            }
 
             // Карточка города — обычная ссылка на главную этого
             // города (/ru/ или /ru/batumi/). Браузер уходит по ней
@@ -2296,9 +2315,6 @@
             // страницы, а не состоянием в памяти.
             if (!e.target.closest('.city-card')) return;
             close();
-        });
-        document.addEventListener('keydown', function (e) {
-            if (e.key === 'Escape' && !modal.hidden) close();
         });
     }
 

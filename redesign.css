@@ -1927,52 +1927,45 @@ p {
 .city-modal {
     position: fixed;
     inset: 0;
-    display: grid;
-    place-items: center;
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    margin: 0;
     padding: 5%;
-    z-index: 200;
-}
-
-/* ⚠️ Атрибут hidden НЕ скрывает элемент с display: grid —
-   правило display перебивает его. Без этой строки прозрачная
-   подложка закрытого окна лежала поверх всей страницы и
-   перехватывала каждый клик: кнопки hero переставали нажиматься.
-   Ловится не глазами, а проверкой elementFromPoint. */
-.city-modal[hidden] {
+    border: 0;
+    background: transparent;
+    color: var(--ink);
     display: none;
+    place-items: center;
+    overflow-y: auto;
+    overscroll-behavior: contain;
 }
 
-.city-modal__backdrop {
-    position: absolute;
-    inset: 0;
+.city-modal[open] {
+    display: grid;
+}
+
+/* Нативный <dialog> сам рисует затемнение псевдоэлементом.
+   Раньше это был отдельный div, но у top-layer диалога своя
+   подложка, и дублировать её не нужно. */
+.city-modal::backdrop {
     background: rgba(4, 16, 39, 0.55);
     backdrop-filter: blur(3px);
     -webkit-backdrop-filter: blur(3px);
-    opacity: 0;
-    transition: opacity 0.2s var(--ease);
-}
-
-.city-modal.is-open .city-modal__backdrop {
-    opacity: 1;
 }
 
 .city-modal__window {
     position: relative;
     width: min(680px, 100%);
     max-height: 86vh;
+    max-height: 86dvh;
     overflow-y: auto;
+    overscroll-behavior: contain;
     padding: 34px;
     border-radius: 24px;
     background: var(--white);
     box-shadow: 0 40px 100px rgba(3, 17, 43, 0.35);
-    opacity: 0;
-    transform: translateY(12px) scale(0.98);
-    transition: opacity 0.2s var(--ease), transform 0.2s var(--ease);
-}
-
-.city-modal.is-open .city-modal__window {
-    opacity: 1;
-    transform: none;
 }
 
 .city-modal__close {
@@ -2074,6 +2067,19 @@ p {
     font-size: 1.1rem;
     font-weight: 760;
     letter-spacing: -0.02em;
+}
+
+/* Класс блокировки прокрутки для окна благодарности и старых
+   мастерских модалок (_toggleBodyScrollLock в script.js). В
+   редизайне style.css не подключён, поэтому без этого правила
+   body.modal-open ничего не делал: фон под благодарностью можно
+   было прокрутить. top задаёт скрипт сохранённой позицией. */
+body.modal-open {
+    position: fixed;
+    left: 0;
+    right: 0;
+    width: 100%;
+    overflow: hidden;
 }
 
 /* ── Окно благодарности ───────────────────────────────────
@@ -5568,16 +5574,28 @@ a.price-preview:hover .price-preview__value::after {
 
 /* ── Окно заявки ──────────────────────────────────────────── */
 
+/* Нативный <dialog> в top layer. Открывается только showModal():
+   браузер сам делает фон inert, удерживает фокус, закрывает по Esc
+   и возвращает его на кнопку-открывашку. Закрытый диалог скрыт
+   браузером; !important не нужен — свой display задаём лишь [open]. */
 .lead-modal {
     position: fixed;
     inset: 0;
     z-index: 120;
-    display: flex;
+    width: 100%;
+    max-width: none;
+    height: 100vh;
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    padding: 4vh 16px;
+    border: 0;
+    background: transparent;
+    color: var(--ink);
+    font-family: inherit;
+    display: none;
     align-items: flex-start;
     justify-content: center;
-    padding: 4vh 16px;
-    opacity: 0;
-    transition: opacity 0.2s var(--ease);
     /* Окно выше экрана прокручивается целиком: форма заявки с
        полями, фото и согласием не помещается в один экран даже
        на десктопе, а на телефоне не помещается заведомо. */
@@ -5585,17 +5603,12 @@ a.price-preview:hover .price-preview__value::after {
     overscroll-behavior: contain;
 }
 
-.lead-modal.is-open {
-    opacity: 1;
+.lead-modal[open] {
+    display: flex;
 }
 
-.lead-modal[hidden] {
-    display: none;
-}
-
-.lead-modal__backdrop {
-    position: fixed;
-    inset: 0;
+/* Затемнение и блюр — штатная подложка диалога. */
+.lead-modal::backdrop {
     background: rgba(4, 16, 39, 0.55);
     backdrop-filter: blur(6px);
     -webkit-backdrop-filter: blur(6px);
@@ -5624,29 +5637,45 @@ a.price-preview:hover .price-preview__value::after {
     border-radius: var(--radius-lg);
     background: var(--white);
     box-shadow: var(--shadow-lg);
-    transform: translateY(14px) scale(0.985);
-    transition: transform 0.24s var(--ease);
 }
 
-.lead-modal.is-open .lead-modal__window {
-    transform: none;
+/* Шапка — отдельная строка сетки окна, а не абсолютный слой над
+   текстом. Крестик больше не может уехать при прокрутке и не
+   требует искусственного отступа у заголовка; длинная грузинская
+   строка просто переносится в своей колонке. */
+.lead-modal__head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    flex: 0 0 auto;
+    margin-bottom: 0.8rem;
+}
+
+.lead-modal__heading {
+    min-width: 0;
+}
+
+.lead-modal__head .section-head__eyebrow {
+    margin: 0 0 0.4rem;
+    line-height: 1.3;
+    flex-wrap: wrap;
 }
 
 .lead-modal__close {
-    position: absolute;
-    top: 18px;
-    right: 18px;
+    flex: 0 0 auto;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 40px;
-    height: 40px;
+    width: 48px;
+    height: 48px;
     padding: 0;
     border: 0;
-    border-radius: 12px;
+    border-radius: 14px;
     background: var(--soft);
     color: var(--muted);
     cursor: pointer;
+    touch-action: manipulation;
     transition: background-color 0.2s var(--ease), color 0.2s var(--ease);
 }
 
@@ -5655,19 +5684,25 @@ a.price-preview:hover .price-preview__value::after {
     color: var(--blue-700);
 }
 
-.lead-modal__close svg {
-    width: 20px;
-    height: 20px;
+.lead-modal__close:focus-visible {
+    outline: 3px solid var(--blue-500);
+    outline-offset: 2px;
 }
 
-/* Заголовку нужен отступ справа под кнопку закрытия: без него
-   длинная грузинская строка заезжает под крестик. */
-/* Прокручивается содержимое, а не окно: так крестик, лежащий на
-   окне, остаётся на месте. min-height:0 обязателен — без него
-   flex-элемент не сжимается ниже содержимого и overflow не
-   включается, окно снова перерастает экран. */
+.lead-modal__close svg {
+    width: 22px;
+    height: 22px;
+}
+
+/* Прокручивается только тело под неподвижной шапкой. min-height:0
+   обязателен — без него flex-элемент не сжимается ниже содержимого
+   и overflow не включается. Симметричные 4px — под focus-ring полей.
+   both-edges держит полосу прокрутки с двух сторон: иначе на
+   десктопе она съедает 15px справа, и вся форма с кнопкой съезжает
+   влево от центра окна на половину этой ширины. */
 .lead-modal__scroll {
-    padding-right: 34px;
+    padding-inline: 4px;
+    scrollbar-gutter: stable both-edges;
     flex: 1 1 auto;
     min-height: 0;
     overflow-y: auto;
@@ -5676,7 +5711,7 @@ a.price-preview:hover .price-preview__value::after {
 }
 
 .lead-modal__title {
-    margin: 0 0 0.6rem;
+    margin: 0;
     font-size: 1.85rem;
     line-height: 1.16;
 }
@@ -5760,13 +5795,17 @@ a.price-preview:hover .price-preview__value::after {
     box-shadow: none;
 }
 
-/* Кнопка отправки в окне — по содержимому, а не во всю ширину:
-   в узком окне растянутая кнопка выглядит тяжёлой. Класс
-   навешивает JS при открытии и снимает при закрытии, поэтому в
-   секции #lead кнопка остаётся широкой. */
+/* Кнопка отправки в окне — по содержимому и по центру окна:
+   растянутая на десктопе выглядит тяжёлой, а прижатая к левому
+   краю — не уравновешивает форму. display:flex + fit-content
+   превращают её в блочный элемент нужной ширины, а auto-отступы
+   центрируют. Класс ставит buildLeadModal один раз при сборке.
+   На телефоне кнопка ниже занимает всю доступную ширину. */
 .lead-form--modal .lead-form__submit {
-    width: auto;
-    align-self: flex-start;
+    display: flex;
+    width: fit-content;
+    margin-left: auto;
+    margin-right: auto;
 }
 
 @media (max-width: 768px) {
@@ -5792,11 +5831,15 @@ a.price-preview:hover .price-preview__value::after {
         /* На телефоне окно занимает экран целиком: скругления по
            краям дали бы полоски фона, а не «карточку». */
         border-radius: 0;
-        padding: 26px 18px 30px;
+        /* Вырез и полоска жестов не должны съедать крестик или
+           последнюю строку формы. */
+        padding: calc(22px + env(safe-area-inset-top)) max(18px, env(safe-area-inset-right))
+                 calc(30px + env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left));
     }
 
-    .lead-modal__scroll {
-        padding-right: 44px;
+    .lead-modal__head {
+        gap: 12px;
+        margin-bottom: 0.65rem;
     }
 
     .lead-modal__title {

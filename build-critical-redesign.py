@@ -133,8 +133,8 @@ CRITICAL = {
     # .is-open. Попади во встроенный CSS только первое — меню до
     # загрузки redesign.css открывалось бы прозрачным.
     '.mobile-menu.is-open .mobile-menu__inner',
-    '.districts-panel', '.city-modal', '.city-modal[hidden]',
-    '.lead-modal', '.lead-modal[hidden]', '.ty-modal', '.ty-modal[hidden]',
+    '.districts-panel', '.city-modal', '.city-modal[open]', '.city-modal::backdrop',
+    '.lead-modal', '.lead-modal[open]', '.lead-modal::backdrop', '.ty-modal', '.ty-modal[hidden]',
     # ⚠️ Парные правила к .lead-modal, по той же причине, что у
     # .mobile-menu выше. На мобильной ширине в .lead-modal стоит
     # overflow:hidden, а прокрутку взамен даёт .lead-modal__scroll;

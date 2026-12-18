@@ -302,7 +302,7 @@
         lang:       { ru: 'Язык сайта',      en: 'Site language',   ge: 'საიტის ენა' },
         openMenu:   { ru: 'Открыть меню',    en: 'Open menu',       ge: 'მენიუს გახსნა' },
         closeMenu:  { ru: 'Закрыть меню',    en: 'Close menu',      ge: 'მენიუს დახურვა' },
-        callMaster: { ru: 'Вызвать мастера', en: 'Book a master',   ge: 'ოსტატის გამოძახება' },
+        callMaster: { ru: 'Оставить заявку', en: 'Leave a request', ge: 'განაცხადის დატოვება' },
 
         /* ── Модальное окно заявки ───────────────────────────── */
         leadEyebrow: { ru: 'Заявка в Mastera Georgia',
@@ -311,18 +311,18 @@
         leadTitle:   { ru: 'Расскажите, что случилось',
                        en: 'Tell us what happened',
                        ge: 'მოგვიყევით, რა მოხდა' },
-        leadLead:    { ru: 'Ответим в течение часа: уточним детали и предложим следующий шаг.',
-                       en: 'We reply within an hour: we will clarify the details and suggest the next step.',
-                       ge: 'ვუპასუხებთ ერთ საათში: დავაზუსტებთ დეტალებს და შემოგთავაზებთ შემდეგ ნაბიჯს.' },
+        leadLead:    { ru: 'Ответим в течение часа в рабочее время. Уточним детали, согласуем цену и останемся на связи. Оплата — после выполнения работы.',
+                       en: 'We reply within an hour during working hours. We will clarify the details, agree the price and stay in touch. You pay after the work is completed.',
+                       ge: 'ვუპასუხებთ ერთ საათში სამუშაო დროს. დავაზუსტებთ დეტალებს, შევათანხმებთ ფასს და დავრჩებით კავშირზე. გადახდა — სამუშაოს დასრულების შემდეგ.' },
         leadCity:    { ru: 'Город обслуживания', en: 'Service city', ge: 'მომსახურების ქალაქი' },
 
         /* ── Блок предварительной оценки ─────────────────────── */
         estTitle:    { ru: 'Нужна предварительная оценка?',
                        en: 'Need a rough estimate?',
                        ge: 'გჭირდებათ წინასწარი შეფასება?' },
-        estNote:     { ru: 'Ответим в течение часа',
-                       en: 'We reply within an hour',
-                       ge: 'ვუპასუხებთ ერთ საათში' },
+        estNote:     { ru: 'Ответим в течение часа в рабочее время',
+                       en: 'We reply within an hour during working hours',
+                       ge: 'ვუპასუხებთ ერთ საათში სამუშაო დროს' },
 
         /* ── Полоска после списка услуг ──────────────────────── */
         notFoundTitle: { ru: 'Не нашли свою задачу?',
@@ -331,9 +331,9 @@
         notFoundText:  { ru: 'Опишите её своими словами — подберём мастера.',
                          en: 'Describe it in your own words — we will find a specialist.',
                          ge: 'აღწერეთ თქვენი სიტყვებით — შეგირჩევთ ოსტატს.' },
-        notFoundBtn:   { ru: 'Получить консультацию',
-                         en: 'Get a consultation',
-                         ge: 'კონსულტაციის მიღება' },
+        notFoundBtn:   { ru: 'Оставить заявку',
+                         en: 'Leave a request',
+                         ge: 'განაცხადის დატოვება' },
 
         /* ── Финальный призыв ────────────────────────────────── */
         finalEyebrow: { ru: 'Заявка на вызов мастера',
@@ -342,25 +342,35 @@
         finalTitle:   { ru: 'Опишите задачу — назовём цену заранее',
                         en: 'Describe the task — we name the price upfront',
                         ge: 'აღწერეთ ამოცანა — ფასს წინასწარ გეტყვით' },
-        finalText:    { ru: 'Ответим в течение часа. Уточним детали, предложим мастера и начнём работу только после согласования цены.',
-                        en: 'We reply within an hour. We will clarify the details, suggest a specialist and start only after the price is agreed.',
-                        ge: 'ვუპასუხებთ ერთ საათში. დავაზუსტებთ დეტალებს, შემოგთავაზებთ ოსტატს და სამუშაოს დავიწყებთ მხოლოდ ფასის შეთანხმების შემდეგ.' },
+        finalText:    { ru: 'Ответим в течение часа в рабочее время. Уточним детали, предложим мастера и начнём работу только после согласования цены.',
+                        en: 'We reply within an hour during working hours. We will clarify the details, suggest a specialist and start only after the price is agreed.',
+                        ge: 'ვუპასუხებთ ერთ საათში სამუშაო დროს. დავაზუსტებთ დეტალებს, შემოგთავაზებთ ოსტატს და სამუშაოს დავიწყებთ მხოლოდ ფასის შეთანხმების შემდეგ.' },
         finalBtn:     { ru: 'Оставить заявку', en: 'Leave a request', ge: 'განაცხადის დატოვება' },
         finalCall:    { ru: 'Позвонить', en: 'Call', ge: 'დარეკვა' },
 
+        /* ── Карточка на месте формы в #lead ──────────────────── */
+        leadCardTitle: { ru: 'Оставьте заявку',
+                         en: 'Leave a request',
+                         ge: 'დატოვეთ განაცხადი' },
+        leadCardText:  { ru: 'Опишите задачу и укажите Telegram или WhatsApp. Диспетчер уточнит детали и поможет согласовать цену.',
+                         en: 'Describe the task and add Telegram or WhatsApp. Our dispatcher will clarify the details and help agree the price.',
+                         ge: 'აღწერეთ ამოცანა და მიუთითეთ Telegram ან WhatsApp. დისპეტჩერი დაგიკავშირდებათ, დააზუსტებს დეტალებს და ფასის შეთანხმებაში დაგეხმარებათ.' },
+        leadCardNote:  { ru: 'Подбор мастера бесплатный · оплата после выполнения работ',
+                         en: 'Free specialist matching · pay after the work is done',
+                         ge: 'ოსტატის შერჩევა უფასოა · გადახდა — სამუშაოს დასრულების შემდეგ' },
+
         /* ── Подвал ──────────────────────────────────────────── */
-        ftAbout:     { ru: 'Mastera.ge — ваш надёжный помощник по дому. Сантехника, электрика, ремонт бытовой техники, сборка мебели и мелкий бытовой ремонт. Работаем качественно и по фиксированным ценам. Условия и стоимость уточняйте в вашем городе.',
-                       en: 'Mastera.ge is your reliable help around the home. Plumbing, electrics, appliance repair, furniture assembly and small household repairs. We work to a high standard at fixed prices. Check terms and prices for your city.',
-                       ge: 'Mastera.ge — თქვენი საიმედო დამხმარე სახლში. სანტექნიკა, ელექტრიკა, საყოფაცხოვრებო ტექნიკის შეკეთება, ავეჯის აწყობა და წვრილი საოჯახო რემონტი. ვმუშაობთ ხარისხიანად და ფიქსირებულ ფასებში. პირობები და ღირებულება დააზუსტეთ თქვენს ქალაქში.' },
+        ftAbout:     { ru: 'Mastera.ge — ваш надёжный помощник по дому. Сантехника, электрика, сборка мебели и мелкий бытовой ремонт. Работаем по понятным ценам: ориентир — сразу, окончательную стоимость согласуем до начала работ.',
+                       en: 'Mastera.ge is your reliable help around the home. Plumbing, electrical work, furniture assembly and small household repairs. We keep prices clear: you get an estimate upfront and agree the final price before work starts.',
+                       ge: 'Mastera.ge — თქვენი საიმედო დამხმარე სახლში. სანტექნიკა, ელექტრიკა, ავეჯის აწყობა და წვრილი საოჯახო რემონტი. ფასის ორიენტირს მაშინვე გეტყვით, საბოლოო ღირებულებას კი სამუშაოს დაწყებამდე შევათანხმებთ.' },
         ftAllServices: { ru: 'Все услуги', en: 'All services', ge: 'ყველა სერვისი' },
         ftHome:      { ru: 'Помощь по дому', en: 'Household help', ge: 'დახმარება სახლში' },
         ftTech:      { ru: 'Уборка и переезд', en: 'Cleaning and moving', ge: 'დასუფთავება და გადაზიდვა' },
         ftCityInfo:  { ru: 'Город и информация', en: 'City and information', ge: 'ქალაქი და ინფორმაცია' },
         ftYourCity:  { ru: 'Ваш город', en: 'Your city', ge: 'თქვენი ქალაქი' },
-        /* ⚠️ Часы работы в подвале обязаны совпадать с верхней
-           плашкой: там 09:00–23:00 на 294 страницах разметки, и
-           подвал был единственным местом с другим временем. */
-        ftSchedule:  { ru: 'Ежедневно, 09:00–23:00', en: 'Daily, 09:00–23:00', ge: 'ყოველდღე, 09:00–23:00' },
+        /* ⚠️ Часы работы в подвале и task-CTA обязаны совпадать с
+           верхней плашкой и JSON-LD: владелец подтвердил 07:00–23:00. */
+        ftSchedule:  { ru: 'Ежедневно, 07:00–23:00', en: 'Daily, 07:00–23:00', ge: 'ყოველდღე, 07:00–23:00' },
         ftFacebook:  { ru: 'Мы в Facebook', en: 'We are on Facebook', ge: 'ჩვენ Facebook-ზე' },
         ftBot:       { ru: 'Telegram-бот', en: 'Telegram bot', ge: 'Telegram-ბოტი' },
         ftMasters:   { ru: 'Для мастеров', en: 'For masters', ge: 'ოსტატებისთვის' },
@@ -371,15 +381,15 @@
            строку, что в подвале и верхней плашке: три разных расписания
            на одной странице — готовый рассинхрон. */
         taskEyebrow: { ru: 'Связаться', en: 'Get in touch', ge: 'დაგვიკავშირდით' },
-        taskTitle:   { ru: 'Решим вашу задачу сегодня',
-                       en: 'We’ll solve your task today',
-                       ge: 'დავალებას დღესვე გადავწყვეტთ' },
+        taskTitle:   { ru: 'Обсудим вашу задачу',
+                       en: 'Let’s discuss your task',
+                       ge: 'განვიხილოთ თქვენი ამოცანა' },
         taskText:    { ru: 'Уточним задачу, условия выезда и удобное время. Состав работ и полную стоимость согласуем заранее.',
                        en: 'We’ll clarify the task, call-out terms and a convenient time. The scope and the full price are agreed in advance.',
                        ge: 'დავამხდარებთ დავალებას, გამოძახების პირობებსა და მოსახერხებელ დროს. სამუშაოს შემადგენლობასა და სრულ ღირებულებას წინასწარ ვთანხმდებთ.' },
-        taskBtn:     { ru: 'Обсудить задачу и стоимость',
-                       en: 'Discuss the task and price',
-                       ge: 'დავამიზოთ დავალება და ღირებულება' },
+        taskBtn:     { ru: 'Оставить заявку',
+                       en: 'Leave a request',
+                       ge: 'განაცხადის დატოვება' },
 
         /* Блоки «после шагов» и «после FAQ». Переведены на en/ge
            11.11.2026; до этого там стоял русский дубль. «Позвонить»
@@ -391,9 +401,9 @@
         stepsCtaText:  { ru: 'Опишите задачу, остальное сделаем мы. Отказаться можно на любом шаге — до согласования цены вы ничего не должны.',
                          en: 'Describe the task, we will do the rest. You can stop at any step — until the price is agreed you owe nothing.',
                          ge: 'აღწერეთ ამოცანა, დანარჩენს ჩვენ გავაკეთებთ. უარის თქმა ნებისმიერ ეტაპზე შეგიძლიათ — ფასის შეთანხმებამდე არაფერი გმართებთ.' },
-        stepsCtaBtn:   { ru: 'Описать задачу',
-                         en: 'Describe the task',
-                         ge: 'ამოცანის აღწერა' },
+        stepsCtaBtn:   { ru: 'Оставить заявку',
+                         en: 'Leave a request',
+                         ge: 'განაცხადის დატოვება' },
 
         /* Блок отзывов. Тексты слово в слово из разметки шести
            главных: блок на лендингах обязан быть тем же самым,
@@ -412,9 +422,9 @@
         rvTitle:       { ru: 'Ваше мнение важно',
                          en: 'Your opinion matters',
                          ge: 'თქვენი აზრი გვაინტერესებს' },
-        rvSub:         { ru: 'Полные отзывы клиентов — на Google Картах. Здесь мы приводим сокращённые цитаты и ответы компании. Прочитайте оригиналы или оставьте свой отзыв.',
-                         en: 'Full client reviews are on Google Maps. The quotes and company replies here are shortened. Read the originals or leave your own review.',
-                         ge: 'სრული შეფასებები Google რუკებზეა. აქ — შემოკლებული ციტატები და კომპანიის პასუხები. წაიკითხეთ ორიგინალები ან დატოვეთ საკუთარი შეფასება.' },
+        rvSub:         { ru: 'Цитаты из отзывов на Google Картах и ответы Mastera Georgia.',
+                         en: 'Quotes from reviews on Google Maps and replies from Mastera Georgia.',
+                         ge: 'ციტატები Google რუკებზე შეფასებებიდან და Mastera Georgia-ს პასუხები.' },
         rvCount:       { ru: 'отзывов на',
                          en: 'reviews on',
                          ge: 'შეფასება —' },
@@ -474,9 +484,9 @@
         faqCtaTitle:   { ru: 'Остались сомнения?',
                          en: 'Still have doubts?',
                          ge: 'კიდევ გაქვთ ეჭვები?' },
-        faqCtaText:    { ru: 'Спросите живого человека — ответим за несколько минут, без обязательств.',
-                         en: 'Ask a real person — we reply within a few minutes, with no obligation.',
-                         ge: 'ჰკითხეთ ცოცხალ ადამიანს — რამდენიმე წუთში გიპასუხებთ, ვალდებულების გარეშე.' },
+        faqCtaText:    { ru: 'Спросите живого человека — ответим в рабочее время, без обязательств.',
+                         en: 'Ask a real person — we reply during working hours, with no obligation.',
+                         ge: 'ჰკითხეთ ცოცხალ ადამიანს — გიპასუხებთ სამუშაო დროს, ვალდებულების გარეშე.' },
         faqCtaCall:    { ru: 'Позвонить',
                          en: 'Call',
                          ge: 'დარეკვა' },
@@ -776,14 +786,18 @@
         // Наведение на десктопе, нажатие — везде (на тач-экране
         // события наведения не приходят).
         var timer = null;
+        var pinned = false;
 
-        function open() {
+        function open(pin) {
             clearTimeout(timer);
             wrap.classList.add('is-open');
             btn.setAttribute('aria-expanded', 'true');
+            if (pin) pinned = true;
         }
 
         function close() {
+            pinned = false;
+            clearTimeout(timer);
             wrap.classList.remove('is-open');
             btn.setAttribute('aria-expanded', 'false');
         }
@@ -792,19 +806,31 @@
         // зазор 18 px, и без паузы меню захлопывается, пока курсор
         // идёт к нужной услуге.
         function closeSoon() {
+            // Если меню закреплено кликом/Enter или фокус внутри — не закрываем.
+            if (pinned || wrap.contains(document.activeElement)) return;
             clearTimeout(timer);
             timer = setTimeout(close, 180);
         }
 
-        wrap.addEventListener('mouseenter', open);
+        wrap.addEventListener('mouseenter', function () { open(false); });
         wrap.addEventListener('mouseleave', closeSoon);
         btn.addEventListener('click', function (e) {
             e.preventDefault();
-            wrap.classList.contains('is-open') ? close() : open();
+            // Hover и focus лишь показывают панель, но не считаются
+            // выбором. Первый клик закрепляет её, повторный — закрывает.
+            if (pinned) close(); else open(true);
         });
-        btn.addEventListener('focus', open);
+        btn.addEventListener('focus', function () {
+            if (!wrap.classList.contains('is-open')) open(false);
+        });
+        wrap.addEventListener('focusout', function (e) {
+            if (!wrap.contains(e.relatedTarget)) close();
+        });
         document.addEventListener('keydown', function (e) {
-            if (e.key === 'Escape') close();
+            if (e.key === 'Escape' && wrap.classList.contains('is-open')) {
+                close();
+                btn.focus();
+            }
         });
         document.addEventListener('click', function (e) {
             if (!wrap.contains(e.target)) close();
@@ -914,14 +940,18 @@
         link.parentNode.replaceChild(wrap, link);
 
         var timer = null;
+        var pinned = false;
 
-        function open() {
+        function open(pin) {
             clearTimeout(timer);
             wrap.classList.add('is-open');
             btn.setAttribute('aria-expanded', 'true');
+            if (pin) pinned = true;
         }
 
         function close() {
+            pinned = false;
+            clearTimeout(timer);
             wrap.classList.remove('is-open');
             btn.setAttribute('aria-expanded', 'false');
         }
@@ -929,19 +959,31 @@
         /* Задержка та же, что у услуг: между кнопкой и панелью зазор
            18 px, и без паузы меню захлопывается по пути к району. */
         function closeSoon() {
+            // Если меню закреплено кликом/Enter или фокус внутри — не закрываем.
+            if (pinned || wrap.contains(document.activeElement)) return;
             clearTimeout(timer);
             timer = setTimeout(close, 180);
         }
 
-        wrap.addEventListener('mouseenter', open);
+        wrap.addEventListener('mouseenter', function () { open(false); });
         wrap.addEventListener('mouseleave', closeSoon);
         btn.addEventListener('click', function (e) {
             e.preventDefault();
-            wrap.classList.contains('is-open') ? close() : open();
+            // Hover и focus лишь показывают панель, но не считаются
+            // выбором. Первый клик закрепляет её, повторный — закрывает.
+            if (pinned) close(); else open(true);
         });
-        btn.addEventListener('focus', open);
+        btn.addEventListener('focus', function () {
+            if (!wrap.classList.contains('is-open')) open(false);
+        });
+        wrap.addEventListener('focusout', function (e) {
+            if (!wrap.contains(e.relatedTarget)) close();
+        });
         document.addEventListener('keydown', function (e) {
-            if (e.key === 'Escape') close();
+            if (e.key === 'Escape' && wrap.classList.contains('is-open')) {
+                close();
+                btn.focus();
+            }
         });
         document.addEventListener('click', function (e) {
             if (!wrap.contains(e.target)) close();
@@ -1517,13 +1559,22 @@
         // Вместо формы в секции #lead оставляем кнопку-открывашку.
         // Она стоит на прежнем месте формы, до того как узел уедет
         // в диалог, и работает через тот же делегированный клик.
+        var openCard = document.createElement('div');
+        openCard.className = 'lead-cta-card';
+        openCard.innerHTML =
+            '<h3 class="lead-cta-card__title">' + t('leadCardTitle') + '</h3>' +
+            '<p class="lead-cta-card__text">' + t('leadCardText') + '</p>' +
+            '<div class="lead-cta-card__action"></div>' +
+            '<p class="lead-cta-card__note">' + t('leadCardNote') + '</p>';
+
         var opener = document.createElement('button');
         opener.type = 'button';
-        opener.className = 'button button--primary button--large';
+        opener.className = 'button button--primary button--large lead-cta-card__button';
         opener.setAttribute('data-open-lead', '');
         opener.setAttribute('aria-haspopup', 'dialog');
         opener.textContent = t('finalBtn');
-        form.parentNode.insertBefore(opener, form);
+        openCard.querySelector('.lead-cta-card__action').appendChild(opener);
+        form.parentNode.insertBefore(openCard, form);
 
         slot.appendChild(form);
         form.classList.add('lead-form--modal');
@@ -1772,6 +1823,14 @@
            вызвать мастера, а кнопка ведёт на клиентскую форму
            /<lang>/#lead. Свой финал у страницы есть — .m-final. */
         if (IS_MASTERS_PAGE) return;
+
+        /* На шести главных статический финал уже есть, а вместе с ним
+           один срединный .price-cta в объединённой секции услуг и цен.
+           Остальные промежуточные промо-блоки (cta-strip, est-card,
+           steps-cta, faq-cta, task-cta) только повторяли призыв и
+           растягивали страницу. На лендингах статического финала нет:
+           там сборщик ниже продолжает работать как раньше. */
+        if (document.querySelector('.final-cta:not(.final-cta--built)')) return;
 
         var main = document.querySelector('main') || document.body;
 
@@ -2110,22 +2169,21 @@
                   '</div>' +
                   '<div class="reviews__head">' +
                     '<div class="reviews__head-text">' +
-                      '<h3 class="reviews__head-title">' + t('rvTitle') + '</h3>' +
                       '<div class="reviews__score">' +
                         '<span class="reviews__score-num" data-gr-rating>' + grRating() + '</span>' +
                         '<span class="reviews__score-meta">' +
-                          '<span class="reviews__stars" role="img" aria-label="' + t('rvStarsLabel') + '">★★★★☆</span>' +
+                          '<span class="reviews__stars" role="img" aria-label="' + t('rvStarsLabel') + '">★★★★★</span>' +
                           '<span class="reviews__score-label">' +
                             '<span data-gr-count>' + GR_COUNT + '</span> ' + t('rvCount') + ' ' +
                             '<a href="' + GR_PLACE_URL + '" target="_blank" rel="noopener nofollow">' + t('rvMaps') + '</a>' +
                           '</span>' +
                         '</span>' +
                       '</div>' +
-                      '<p class="reviews__head-sub">' + t('rvSub') + '</p>' +
+                    '<p class="reviews__head-sub">' + t('rvSub') + '</p>' +
                     '</div>' +
                     '<div class="reviews__actions">' +
-                      '<a class="button button--ghost-dark button--large" href="' + GR_PLACE_URL + '" target="_blank" rel="noopener nofollow">' + t('rvRead') + '</a>' +
-                      '<a class="button button--white button--large" href="' + GR_WRITE_URL + '" target="_blank" rel="noopener nofollow">' + t('rvWrite') + '</a>' +
+                      '<a class="button button--white button--large" href="' + GR_PLACE_URL + '" target="_blank" rel="noopener nofollow">' + t('rvRead') + '</a>' +
+                      '<a class="reviews__write-link" href="' + GR_WRITE_URL + '" target="_blank" rel="noopener nofollow">' + t('rvWrite') + '</a>' +
                     '</div>' +
                   '</div>' +
                   '<div class="reviews__grid">' +
@@ -2835,6 +2893,39 @@
         // @media (max-width: 768px), что и саму панель: исчезает
         // панель — исчезает и отступ, пересчитывать ничего не надо.
         document.body.classList.add('has-contact-bar');
+
+        /* На мобильном постоянно висящая поверх текста капсула всё
+           равно мешала бы читать. Прячем её при движении вниз, а при
+           движении вверх и у конца страницы сразу возвращаем. Скролл
+           читаем через rAF, чтобы обработчик не дёргал layout на
+           каждом событии. inert не даёт фокусу попасть в невидимую
+           панель; если фокус уже внутри — не скрываем. */
+        var lastY = window.scrollY || window.pageYOffset || 0;
+        var frame = 0;
+        function syncContactBar() {
+            frame = 0;
+            var y = window.scrollY || window.pageYOffset || 0;
+            var delta = y - lastY;
+            lastY = y;
+            if (window.innerWidth > 768) {
+                bar.classList.remove('is-hidden');
+                bar.removeAttribute('inert');
+                return;
+            }
+            var atEnd = y + window.innerHeight >= document.documentElement.scrollHeight - 12;
+            // В первом экране панель тоже не нужна: hero занят своим
+            // главным действием. Показываем её, только когда человек
+            // листает вверх или уже у конца страницы.
+            var hide = !atEnd && (y < 96 || delta > 8) &&
+                       !bar.contains(document.activeElement);
+            bar.classList.toggle('is-hidden', hide);
+            if (hide) bar.setAttribute('inert', '');
+            else bar.removeAttribute('inert');
+        }
+        window.addEventListener('scroll', function () {
+            if (!frame) frame = window.requestAnimationFrame(syncContactBar);
+        }, { passive: true });
+        syncContactBar();
     }
 
     function init() {

@@ -217,7 +217,7 @@ const i18n = {
 // Нужна, чтобы проверить, какой файл реально исполняется у посетителя:
 // в консоли `MASTERA_VERSION` отвечает сразу, без сверки размеров и дат.
 // Поднимается скриптом bump-version.py вместе с остальными местами.
-const MASTERA_VERSION = '456';
+const MASTERA_VERSION = '457';
 window.MASTERA_VERSION = MASTERA_VERSION;
 
 // Личный чат владельца сервиса: сюда ведут кнопки «Написать в Telegram»
@@ -1125,7 +1125,75 @@ function getVisitSource() {
 
 // Запомнить источник как можно раньше: до того, как человек уйдёт бродить
 // по страницам и реферер сменится на внутренний.
+// ─────────────────────────────────────────────────────────────
+// РЕКЛАМНЫЙ КЛИК: ключ, тип соответствия и идентификатор клика.
+//
+// Нужны только для служебной карточки заявки в канале мониторинга:
+// мастеру эти данные не отправляются. Google Ads подставляет ключ
+// и тип соответствия через ValueTrack-параметры adkw/admt (их
+// настраивают в шаблоне отслеживания), а gclid автотеггинг
+// добавляет сам. Если ключа нет (динамические объявления, AI Max
+// без ключа), gclid всё равно сохраняем — бот попробует выяснить
+// ключ через Google Ads API.
+// ─────────────────────────────────────────────────────────────
+var AD_CLICK_STORAGE_KEY = 'mg_adclick';
+
+function normalizeAdMatchType(raw) {
+    var value = String(raw || '').trim().toLowerCase();
+    // ValueTrack {matchtype}: e — точное, p — фразовое, b — широкое.
+    if (value === 'e' || value === 'exact') return 'exact';
+    if (value === 'p' || value === 'phrase') return 'phrase';
+    if (value === 'b' || value === 'broad') return 'broad';
+    return '';
+}
+
+function detectAdClick() {
+    var params = new URLSearchParams(window.location.search);
+    var gclid = (params.get('gclid') || '').trim().slice(0, 512);
+    var keyword = (params.get('adkw') || '').trim().slice(0, 128);
+    var matchType = normalizeAdMatchType(params.get('admt'));
+    // Новый рекламный клик узнаём по gclid или по нашему ключу. Без них
+    // это обычный переход (или переход по сохранённой ссылке) — старое
+    // касание не стираем.
+    if (!gclid && !keyword) return null;
+    return {gclid: gclid, keyword: keyword, match_type: matchType, ts: Date.now()};
+}
+
+function rememberAdClick() {
+    var fresh = detectAdClick();
+    if (!fresh) {
+        // Новый платный заход без наших рекламных параметров (например, по
+        // одним UTM) не должен унаследовать ключ прошлого клика.
+        if (detectVisitSource() === 'paid') {
+            try { localStorage.removeItem(AD_CLICK_STORAGE_KEY); } catch (e) {}
+        }
+        return;
+    }
+    try {
+        localStorage.setItem(AD_CLICK_STORAGE_KEY, JSON.stringify(fresh));
+    } catch (e) {
+        // Приватный режим или запрет хранилища — просто не запоминаем.
+    }
+}
+
+function getAdClickPayload() {
+    try {
+        var saved = JSON.parse(localStorage.getItem(AD_CLICK_STORAGE_KEY) || 'null');
+        if (!saved || !(Date.now() - saved.ts < SOURCE_TTL_MS)) return null;
+        if (!saved.gclid && !saved.keyword) return null;
+        return {
+            gclid: String(saved.gclid || ''),
+            ad_keyword: String(saved.keyword || ''),
+            ad_match_type: String(saved.match_type || ''),
+            ad_click_at: Number(saved.ts) || 0
+        };
+    } catch (e) {
+        return null;
+    }
+}
+
 rememberVisitSource();
+rememberAdClick();
 
 
 // ============================================
@@ -1579,6 +1647,9 @@ async function sendLeadToBot(formData, idempotencyKey) {
         idempotency_key: idempotencyKey,
         // 📊 Канал привлечения — для сверки GA4 с реальными сделками в боте.
         source:      getVisitSource(),
+        // 🎯 Рекламный ключ и стоимость клика — только для служебной карточки
+        // в нашем канале; в текст для мастера они не попадают.
+        ...(getAdClickPayload() || {}),
         // 🔗 Сеанс GA4 — чтобы в будущем вернуть сделку в аналитику адресно.
         client_id:   getGaClientId()
     };
@@ -2179,6 +2250,9 @@ function initHeroQuickForm() {
                 idempotency_key: idempotencyKey,
                 // 📊 Канал привлечения — см. getVisitSource().
                 source:      getVisitSource(),
+                // 🎯 Рекламный ключ и стоимость клика — только для служебной
+                // карточки в нашем канале; мастерам не отправляются.
+                ...(getAdClickPayload() || {}),
                 client_id:   getGaClientId()
             });
 

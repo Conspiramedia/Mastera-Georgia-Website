@@ -39,6 +39,7 @@ const i18n = {
         // Быстрая форма первого экрана: человек оставляет только контакт.
         heroConsent:         'Пожалуйста, подтвердите согласие на обработку данных',
         heroContactEmpty:    'Пожалуйста, укажите номер WhatsApp',
+        heroContactInvalid:  'Проверьте номер WhatsApp: нужны 9 цифр местного номера или 10–15 цифр с кодом страны.',
         photoLabel:          '📷 Фото проблемы (по желанию, до 3)',
         photoAdd:            'Прикрепить фото',
         photoTooMany:        'Можно прикрепить не более 3 фото',
@@ -46,6 +47,10 @@ const i18n = {
         photoTooBig:         'Файл слишком большой (до 10 МБ)',
         photoRemove:         'Удалить',
         urgentLabel:         '🚨 Срочный заказ',
+        leadGroupTask:       'Детали задачи',
+        leadGroupContact:    'Как с вами связаться',
+        leadContactHint:     'Нужен Telegram или WhatsApp — через них мастер уточнит детали и согласует время. Телефон можно указать дополнительно, для звонка.',
+        leadPhoneLabel:      'Телефон (необязательно, для звонка)',
         addressInDescription: 'Укажите в описании только суть задачи, без адреса. Точный адрес вы сообщите мастеру лично, когда он возьмёт заявку.',
         // ⚠️ Коротко — по ширине поля, а не «на глаз». Прежние 60 символов
         // обрезались и на десктопе (поле 378px в правой колонке модалки),
@@ -86,7 +91,7 @@ const i18n = {
         thanksTextHeroNight:       'Мы получили ваш номер. Напишем в WhatsApp с {time} — или раньше, если мастер освободится ночью.',
         thanksClose:               'Понятно',
         thanksBadgeLabel:          'Среднее время отклика',
-        thanksBadgeValue:          '15–60 минут',
+        thanksBadgeValue:          'до часа в рабочее время',
         // Ночной вариант. Показывается в «тихие часы» бота: обещать отклик за
         // час в 01:30 — значит гарантированно его не сдержать и потерять
         // клиента утром, хотя заявка в системе есть и мастер её возьмёт.
@@ -124,6 +129,7 @@ const i18n = {
         masterFinishTelegram:   '✅ გაგრძელება Telegram-ში',
         heroConsent:         'გთხოვთ, დაადასტუროთ თანხმობა მონაცემთა დამუშავებაზე',
         heroContactEmpty:    'გთხოვთ, მიუთითოთ WhatsApp-ის ნომერი',
+        heroContactInvalid:  'შეამოწმეთ WhatsApp-ის ნომერი: შეიყვანეთ ადგილობრივი ნომრის 9 ციფრი ან 10–15 ციფრი ქვეყნის კოდით.',
         photoLabel:          '📷 პრობლემის ფოტო (სურვილისამებრ, 3-მდე)',
         photoAdd:            'ფოტოს მიმაგრება',
         photoTooMany:        'შეგიძლიათ მიამაგროთ მაქსიმუმ 3 ფოტო',
@@ -131,6 +137,10 @@ const i18n = {
         photoTooBig:         'ფაილი ძალიან დიდია (10 მბ-მდე)',
         photoRemove:         'წაშლა',
         urgentLabel:         '🚨 სასწრაფო შეკვეთა',
+        leadGroupTask:       'ამოცანის დეტალები',
+        leadGroupContact:    'როგორ დაგიკავშირდეთ?',
+        leadContactHint:     'საჭიროა Telegram ან WhatsApp — ამ არხებით ოსტატი დაგიკავშირდებათ, დააზუსტებს დეტალებს და შეთანხმდება დროზე. ტელეფონის ნომერი შეგიძლიათ დამატებით მიუთითოთ ზარებისთვის.',
+        leadPhoneLabel:      'ტელეფონი (არასავალდებულო, ზარისთვის)',
         addressInDescription: 'აღწერაში მიუთითეთ მხოლოდ დავალება, მისამართის გარეშე. ზუსტი მისამართი უთხარით ხელოსნას, როდესაც იგი აიღებს განაცხადს.',
         districtOtherPlaceholder:  'რაიონი, ორიენტირი, მეტრო',
         districtOtherRequired:     'გთხოვთ, მიუთითოთ რაიონი ან უახლოესი ორიენტირი — ამის გარეშე ხელოსანი ვერ გაიგებს, სად უნდა მივიდეს',
@@ -150,7 +160,7 @@ const i18n = {
         thanksTextHeroNight:       'მივიღეთ თქვენი ნომერი. მოგწერთ WhatsApp-ში {time}-დან — ან უფრო ადრე, თუ ხელოსანი ღამით გათავისუფლდება.',
         thanksClose:               'გასაგებია',
         thanksBadgeLabel:          'პასუხის საშუალო დრო',
-        thanksBadgeValue:          '15–60 წუთი',
+        thanksBadgeValue:          'ერთ საათამდე სამუშაო დროს',
         thanksBadgeLabelNight:     'პასუხის დრო',
         thanksBadgeValueNight:     'დაგიკავშირდებით {time}-დან',
         thanksTextNight:           'თქვენი განაცხადი უკვე ხელოსნებთანაა. დაგიკავშირდებით {time}-დან — ან უფრო ადრე, თუ ვინმე ღამით აიღებს.',
@@ -179,6 +189,7 @@ const i18n = {
         masterFinishTelegram:   '✅ Continue in Telegram',
         heroConsent:         'Please confirm your consent to data processing',
         heroContactEmpty:    'Please enter your WhatsApp number',
+        heroContactInvalid:  'Check the WhatsApp number: enter 9 digits for a local number or 10–15 digits with a country code.',
         photoLabel:          '📷 Photo of the problem (optional, up to 3)',
         photoAdd:            'Attach photo',
         photoTooMany:        'You can attach up to 3 photos',
@@ -186,6 +197,10 @@ const i18n = {
         photoTooBig:         'File is too large (up to 10 MB)',
         photoRemove:         'Remove',
         urgentLabel:         '🚨 Urgent order',
+        leadGroupTask:       'Task details',
+        leadGroupContact:    'How can we contact you?',
+        leadContactHint:     'Telegram or WhatsApp is required — the specialist will use it to confirm details and agree a time. You can add a phone number for calls.',
+        leadPhoneLabel:      'Phone (optional, for calls)',
         addressInDescription: 'Describe only the task, without the address. Share the exact address with the specialist directly once they take the request.',
         districtOtherPlaceholder:  'District, landmark, metro',
         districtOtherRequired:     'Please specify the district or a nearby landmark — without it the specialist will not know where to go',
@@ -205,7 +220,7 @@ const i18n = {
         thanksTextHeroNight:       'We have your number. We will message you on WhatsApp from {time} — or sooner, if a specialist is free tonight.',
         thanksClose:               'Got it',
         thanksBadgeLabel:          'Average response time',
-        thanksBadgeValue:          '15–60 minutes',
+        thanksBadgeValue:          'within an hour during working hours',
         thanksBadgeLabelNight:     'Response time',
         thanksBadgeValueNight:     'We reply from {time}',
         thanksTextNight:           'Your request is already with our specialists. We will get in touch from {time} — or sooner, if someone picks it up tonight.',
@@ -217,7 +232,7 @@ const i18n = {
 // Нужна, чтобы проверить, какой файл реально исполняется у посетителя:
 // в консоли `MASTERA_VERSION` отвечает сразу, без сверки размеров и дат.
 // Поднимается скриптом bump-version.py вместе с остальными местами.
-const MASTERA_VERSION = '457';
+const MASTERA_VERSION = '474';
 window.MASTERA_VERSION = MASTERA_VERSION;
 
 // Личный чат владельца сервиса: сюда ведут кнопки «Написать в Telegram»
@@ -322,6 +337,7 @@ document.addEventListener('DOMContentLoaded', () => {
     initClientPhotoUpload();
     initClientDistrictOptions();
     initClientUrgentOption();
+    initClientLeadFormLayout();
     initOnlineCounter();
     initFAQ();
     initMasterLeadFormTracking();
@@ -434,6 +450,9 @@ function applyFieldLabels() {
             // лендингах) озвучивать не нужно — скринридер их и так пропускает,
             // а лишний aria-label сбивает с толку при отладке.
             if (el.type === 'hidden') return;
+            // У клиентской формы теперь настоящие видимые <label for>.
+            // aria-label поверх них подменял бы подпись для скринридера.
+            if (el.labels && el.labels.length) return;
             el.setAttribute('aria-label', text);
         });
     });
@@ -603,6 +622,19 @@ function normalizeWhatsappPhone(value) {
     // кодом страны (normalize_whatsapp: 10-15 цифр), иначе контакт отбросится.
     if (digits.length === PHONE_SUBSCRIBER_DIGITS) return '+995' + digits;
     return '+' + digits.substring(0, 15);
+}
+
+// Проверка ДО отправки быстрой формы. Раньше поле type=tel с required
+// пропускало «abc»: браузер видел непустую строку, а normalizeWhatsappPhone
+// возвращал пустой контакт, и заявка уходила без связи. Местный грузинский
+// номер — ровно 9 цифр; международный — 10–15 цифр. Буквы и прочий мусор
+// запрещаем, а не вычищаем из них случайные цифры.
+function isValidWhatsAppContact(value) {
+    const raw = String(value || '').trim();
+    if (!raw || !/^\+?[0-9\s().-]+$/.test(raw)) return false;
+    const digits = raw.replace(/\D/g, '');
+    if (!raw.startsWith('+') && digits.length === PHONE_SUBSCRIBER_DIGITS) return true;
+    return digits.length >= 10 && digits.length <= 15;
 }
 
 function normalizeGeorgianPhone(value) {
@@ -1949,6 +1981,152 @@ function initClientUrgentOption() {
     else form.appendChild(label);
 }
 
+// Постоянные подписи и порядок полей полной заявки. В HTML всех страниц
+// поля исторически лежали с placeholder-подписями, сначала шли контакты,
+// а задача — в конце. Здесь один раз перестраиваем DOM после того, как
+// script.js уже добавил район-уточнение, фото и срочность. Сами поля и их
+// id/name не переименовываем: обработчики, Formspree и бот видят прежний
+// контракт. Перемещение узлов сохраняет все навешанные события.
+function initClientLeadFormLayout() {
+    const form = document.getElementById('clientLeadForm');
+    if (!form || form.dataset.layoutReady === '1') return;
+    form.dataset.layoutReady = '1';
+
+    const q = (selector) => form.querySelector(selector);
+    const nameInput = q('input[name="name"]');
+    const phoneInput = q('input[name="phone"]');
+    const telegramInput = q('input[name="telegram"]');
+    const whatsappInput = q('input[name="whatsapp"]');
+    const districtSelect = q('select[name="district"]');
+    const serviceSelect = q('select[name="service"]');
+    const messageInput = q('textarea[name="message"]');
+    const districtOther = q('input[name="district_other"]');
+    const telegramSeparator = q('.lead-form__or');
+    const photoWrap = q('.lead-photo-wrap');
+    const urgentLabel = q('.lead-urgent-label');
+    const consentLabel = q('.lead-form__consent');
+    const consent = q('#leadConsent');
+    const submitBtn = q('button[type="submit"]');
+
+    const ids = [
+        [nameInput, 'leadName'], [telegramInput, 'leadTelegram'],
+        [whatsappInput, 'leadWhatsapp'], [districtSelect, 'leadDistrict'],
+        [serviceSelect, 'leadService'], [messageInput, 'leadMessage'],
+        [districtOther, 'leadDistrictOther']
+    ];
+    ids.forEach(function (pair) {
+        if (pair[0] && !pair[0].id) pair[0].id = pair[1];
+    });
+
+    // Подсказки браузеру для быстрого заполнения с телефона. У Telegram и
+    // WhatsApp цифровая клавиатура и без автозамены/капса в username.
+    if (nameInput) nameInput.setAttribute('autocomplete', 'name');
+    if (phoneInput) {
+        phoneInput.setAttribute('autocomplete', 'tel');
+        phoneInput.setAttribute('inputmode', 'tel');
+    }
+    if (whatsappInput) {
+        whatsappInput.setAttribute('autocomplete', 'tel');
+        whatsappInput.setAttribute('inputmode', 'tel');
+    }
+    if (telegramInput) {
+        telegramInput.setAttribute('autocomplete', 'off');
+        telegramInput.setAttribute('autocapitalize', 'none');
+        telegramInput.setAttribute('spellcheck', 'false');
+    }
+
+    function addLabel(control, text, required) {
+        if (!control || !control.id || control.type === 'hidden') return null;
+        const label = document.createElement('label');
+        label.className = 'lead-form__label';
+        label.htmlFor = control.id;
+        label.textContent = text;
+        if (required) {
+            const mark = document.createElement('span');
+            mark.className = 'lead-form__required';
+            mark.setAttribute('aria-hidden', 'true');
+            mark.textContent = ' *';
+            label.appendChild(mark);
+        }
+        control.insertAdjacentElement('beforebegin', label);
+        // Это уже видимая подпись: старый aria-label не должен её подменять.
+        control.removeAttribute('aria-label');
+        return label;
+    }
+
+    const taskTitle = document.createElement('h3');
+    taskTitle.className = 'lead-form__group-title';
+    taskTitle.textContent = t('leadGroupTask');
+
+    const serviceLabel = addLabel(serviceSelect, t('a11yService'), true);
+    const districtLabel = addLabel(districtSelect, t('a11yDistrict'), true);
+    const districtOtherLabel = addLabel(districtOther, t('a11yDistrictOther'), true);
+    const messageLabel = addLabel(messageInput, t('a11yMessage'), true);
+
+    if (districtOtherLabel && districtSelect && districtOther) {
+        const syncOtherLabel = function () {
+            districtOtherLabel.hidden = districtOther.style.display === 'none';
+        };
+        districtSelect.addEventListener('change', syncOtherLabel);
+        form.addEventListener('reset', function () { setTimeout(syncOtherLabel, 0); });
+        syncOtherLabel();
+    }
+
+    const photoInput = q('.lead-photo-input');
+    const photoLabel = q('.lead-photo-label');
+    if (photoInput && photoLabel) {
+        if (!photoInput.id) photoInput.id = 'leadPhoto';
+        photoLabel.htmlFor = photoInput.id;
+        photoInput.removeAttribute('aria-label');
+    }
+
+    const contactTitle = document.createElement('h3');
+    contactTitle.className = 'lead-form__group-title';
+    contactTitle.textContent = t('leadGroupContact');
+
+    const contactHint = document.createElement('p');
+    contactHint.className = 'lead-form__group-note';
+    contactHint.id = 'leadContactHint';
+    contactHint.textContent = t('leadContactHint');
+
+    const nameLabel = addLabel(nameInput, t('a11yName'), true);
+    const telegramLabel = addLabel(telegramInput, t('a11yTelegram'), false);
+    const whatsappLabel = addLabel(whatsappInput, t('a11yWhatsapp'), false);
+    const phoneLabel = addLabel(phoneInput, t('leadPhoneLabel'), false);
+    [telegramInput, whatsappInput].forEach(function (el) {
+        if (!el) return;
+        const described = (el.getAttribute('aria-describedby') || '').split(/\s+/).filter(Boolean);
+        if (!described.includes(contactHint.id)) described.push(contactHint.id);
+        el.setAttribute('aria-describedby', described.join(' '));
+    });
+
+    // Согласие — тот же полный текст со ссылками, что в быстрой форме, но
+    // без предотметки. Снимаем и атрибут, чтобы reset не вернул галочку.
+    if (consent) {
+        consent.checked = false;
+        consent.removeAttribute('checked');
+    }
+    const consentText = consentLabel ? consentLabel.querySelector('span') : null;
+    const quickConsentText = document.querySelector('.v-float-form .v-consent span');
+    if (consentText && quickConsentText) consentText.innerHTML = quickConsentText.innerHTML;
+
+    // Порядок: сначала задача → потом способ связи → согласие → отправка.
+    // Все прочие узлы (служебные hidden, honeypot) переносим в конец.
+    const ordered = [
+        taskTitle, serviceLabel, serviceSelect, districtLabel, districtSelect,
+        districtOtherLabel, districtOther, messageLabel, messageInput,
+        q('.field-hint--warn'), photoWrap, urgentLabel,
+        contactTitle, contactHint, nameLabel, nameInput, telegramLabel,
+        telegramInput, telegramSeparator, whatsappLabel, whatsappInput,
+        phoneLabel, phoneInput, consentLabel, submitBtn
+    ].filter(Boolean);
+    const original = Array.from(form.children);
+    const rest = original.filter(function (node) {
+        return !ordered.includes(node) && node !== submitBtn;
+    });
+    form.append.apply(form, ordered.concat(rest));
+}
+
 // Живая подсказка под описанием: предупреждает об адресе ПО ХОДУ ввода.
 //
 // Раньше про адрес человек узнавал только после нажатия «Отправить» — модальным
@@ -2135,6 +2313,85 @@ function initHeroQuickForm() {
     // внутри <form>. Ищем её у общего родителя и проверяем сами.
     const box = form.closest('.v-float-form') || form.parentElement;
     const consent = box ? box.querySelector('.v-consent input[type="checkbox"]') : null;
+    const input = form.querySelector('input[name="phone"]');
+
+    // Свои ошибки показываем под полем, а не системным tooltip/alert.
+    // novalidate нужен, чтобы пустое поле дошло до submit-обработчика: иначе
+    // браузер остановит отправку раньше и нарисует свою всплывашку.
+    form.noValidate = true;
+
+    function describedBy(el, id) {
+        if (!el) return;
+        const ids = (el.getAttribute('aria-describedby') || '').split(/\s+/).filter(Boolean);
+        if (!ids.includes(id)) ids.push(id);
+        el.setAttribute('aria-describedby', ids.join(' '));
+    }
+
+    const formError = document.createElement('p');
+    formError.className = 'v-float-form__error';
+    formError.id = 'heroQuickFormError';
+    formError.dataset.heroError = 'form';
+    formError.setAttribute('role', 'alert');
+    formError.hidden = true;
+    form.insertAdjacentElement('afterend', formError);
+    describedBy(input, formError.id);
+
+    let consentError = null;
+    if (consent) {
+        consentError = document.createElement('p');
+        consentError.className = 'v-float-form__error';
+        consentError.id = 'heroConsentError';
+        consentError.dataset.heroError = 'consent';
+        consentError.setAttribute('role', 'alert');
+        consentError.hidden = true;
+        const consentLabel = consent.closest('.v-consent');
+        if (consentLabel) consentLabel.insertAdjacentElement('afterend', consentError);
+        else box.appendChild(consentError);
+        describedBy(consent, consentError.id);
+    }
+
+    function clearPhoneError() {
+        formError.hidden = true;
+        formError.textContent = '';
+        if (!input) return;
+        input.classList.remove('is-hero-invalid');
+        input.removeAttribute('aria-invalid');
+    }
+
+    function showPhoneError(message) {
+        formError.textContent = message;
+        formError.hidden = false;
+        if (!input) return;
+        input.classList.add('is-hero-invalid');
+        input.setAttribute('aria-invalid', 'true');
+    }
+
+    function clearConsentError() {
+        if (!consent || !consentError) return;
+        consentError.hidden = true;
+        consentError.textContent = '';
+        consent.removeAttribute('aria-invalid');
+    }
+
+    function showConsentError(message) {
+        if (!consent || !consentError) return;
+        consentError.textContent = message;
+        consentError.hidden = false;
+        consent.setAttribute('aria-invalid', 'true');
+    }
+
+    if (input) {
+        input.addEventListener('input', function () {
+            clearPhoneError();
+            clearConsentError();
+        });
+    }
+    if (consent) {
+        consent.addEventListener('change', function () {
+            if (consent.checked) clearConsentError();
+            clearPhoneError();
+        });
+    }
 
     let isSubmitting = false;
     let idempotencyKey = null;
@@ -2143,15 +2400,24 @@ function initHeroQuickForm() {
         e.preventDefault();
         if (isSubmitting) return;
 
-        const input = form.querySelector('input[name="phone"]');
         const raw = input ? input.value.trim() : '';
+        clearPhoneError();
+        clearConsentError();
         if (!raw) {
-            rejectWith('heroContactEmpty');
+            trackFormReject('heroContactEmpty');
+            showPhoneError(t('heroContactEmpty'));
             if (input) input.focus();
             return;
         }
+        if (!isValidWhatsAppContact(raw)) {
+            trackFormReject('heroContactInvalid');
+            showPhoneError(t('heroContactInvalid'));
+            input.focus();
+            return;
+        }
         if (consent && !consent.checked) {
-            rejectWith('heroConsent');
+            trackFormReject('heroConsent');
+            showConsentError(t('heroConsent'));
             consent.focus();
             return;
         }
@@ -2287,7 +2553,10 @@ function initHeroQuickForm() {
                 form
             );
             // Заявка уже ушла на почту выше, поэтому текст не пугает потерей.
-            alert(botErrorMessage(error && error.botError));
+            // Ошибку показываем рядом с формой: alert перекрывал страницу
+            // и после закрытия не оставлял на экране, что именно случилось.
+            formError.textContent = botErrorMessage(error && error.botError);
+            formError.hidden = false;
         } finally {
             isSubmitting = false;
             if (btn) {
@@ -3495,19 +3764,19 @@ function initExitOffer() {
 
     const texts = ({
         ru: {
-            title: 'Мастер за 60 минут',
+            title: 'Ответим в течение часа в рабочее время',
             text:  'Опишите задачу в мессенджере: подберём мастера, назовём цену до начала работ. Оплата после выполнения.',
             note:  'Подбор мастера бесплатный',
             close: 'Закрыть'
         },
         en: {
-            title: 'Wait — a master replies within 60 minutes',
+            title: 'We reply within an hour during working hours',
             text:  'Describe your task in a messenger: we will find a master and name the price before the work starts. You pay after the job is done.',
             note:  'Finding a master is free',
             close: 'Close'
         },
         ka: {
-            title: 'მოიცადეთ — ხელოსანი უპასუხებს 60 წუთში',
+            title: 'ვუპასუხებთ ერთ საათში სამუშაო დროს',
             text:  'აღწერეთ ამოცანა მესენჯერში: შევარჩევთ ხელოსანს და ფასს სამუშაოს დაწყებამდე გეტყვით. გადახდა სამუშაოს შესრულების შემდეგ.',
             note:  'ხელოსნის შერჩევა უფასოა',
             close: 'დახურვა'

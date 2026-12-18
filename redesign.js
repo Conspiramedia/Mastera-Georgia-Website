@@ -2893,39 +2893,6 @@
         // @media (max-width: 768px), что и саму панель: исчезает
         // панель — исчезает и отступ, пересчитывать ничего не надо.
         document.body.classList.add('has-contact-bar');
-
-        /* На мобильном постоянно висящая поверх текста капсула всё
-           равно мешала бы читать. Прячем её при движении вниз, а при
-           движении вверх и у конца страницы сразу возвращаем. Скролл
-           читаем через rAF, чтобы обработчик не дёргал layout на
-           каждом событии. inert не даёт фокусу попасть в невидимую
-           панель; если фокус уже внутри — не скрываем. */
-        var lastY = window.scrollY || window.pageYOffset || 0;
-        var frame = 0;
-        function syncContactBar() {
-            frame = 0;
-            var y = window.scrollY || window.pageYOffset || 0;
-            var delta = y - lastY;
-            lastY = y;
-            if (window.innerWidth > 768) {
-                bar.classList.remove('is-hidden');
-                bar.removeAttribute('inert');
-                return;
-            }
-            var atEnd = y + window.innerHeight >= document.documentElement.scrollHeight - 12;
-            // В первом экране панель тоже не нужна: hero занят своим
-            // главным действием. Показываем её, только когда человек
-            // листает вверх или уже у конца страницы.
-            var hide = !atEnd && (y < 96 || delta > 8) &&
-                       !bar.contains(document.activeElement);
-            bar.classList.toggle('is-hidden', hide);
-            if (hide) bar.setAttribute('inert', '');
-            else bar.removeAttribute('inert');
-        }
-        window.addEventListener('scroll', function () {
-            if (!frame) frame = window.requestAnimationFrame(syncContactBar);
-        }, { passive: true });
-        syncContactBar();
     }
 
     function init() {

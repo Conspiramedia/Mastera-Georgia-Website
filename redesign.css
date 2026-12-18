@@ -5618,12 +5618,11 @@ a.price-preview:hover .price-preview__value::after {
         }
 
 /* ── Плавающие кнопки связи: WhatsApp и Telegram ────────────
-   Только мобильные/планшет до 768 px. На десктопе связь уже есть в
-   шапке, меню и подвале, а фиксированная полоса там перекрывала
-   карточки и тексты. На узком экране — компактная капсула в правом
-   нижнем углу; при скролле вниз она уезжает, при скролле вверх или
-   у конца страницы возвращается (класс is-hidden ставит redesign.js).
-   Отступ снизу у страницы задаёт CSS в том же медиазапросе. */
+   Только мобильные до 768 px. На десктопе связь уже есть в шапке,
+   меню и подвале, а фиксированная полоса там лишь закрывала бы
+   содержимое. На телефоне — полноширинная панель внизу, всегда
+   видимая при прокрутке. Отступ снизу у страницы задаёт CSS в том
+   же медиазапросе. */
 .contact-bar {
     position: fixed;
     right: 16px;
@@ -5753,24 +5752,14 @@ a.price-preview:hover .price-preview__value::after {
 
     .contact-bar {
         display: flex;
-        left: auto;
+        left: var(--contact-bar-gap);
         right: var(--contact-bar-gap);
         bottom: calc(var(--contact-bar-gap) + env(safe-area-inset-bottom, 0px));
-        width: auto;
-        max-width: calc(100vw - var(--contact-bar-gap) * 2);
         flex-direction: row;
         gap: 0;
         overflow: hidden;
-        border-radius: 999px;
-        box-shadow: 0 8px 24px rgba(4, 16, 39, 0.28);
-        transition: transform 0.24s var(--ease), opacity 0.2s var(--ease);
-    }
-
-    .contact-bar.is-hidden {
-        opacity: 0;
-        transform: translateY(calc(100% + var(--contact-bar-gap)
-                                  + env(safe-area-inset-bottom, 0px)));
-        pointer-events: none;
+        border-radius: var(--radius-sm);
+        box-shadow: 0 6px 20px rgba(4, 16, 39, 0.3);
     }
 
     /* Отступ под панель. Класс вешает JS при её вставке.
@@ -5782,10 +5771,9 @@ a.price-preview:hover .price-preview__value::after {
     }
 
     .contact-bar__btn {
-        flex: 0 0 auto;
-        min-width: 52px;
+        flex: 1 1 50%;
         min-height: 52px;
-        padding: 10px 14px;
+        padding: 10px 8px;
         border-radius: 0;
         box-shadow: none;
     }

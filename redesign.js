@@ -726,6 +726,28 @@
         return '/' + LANG + '/#lead';
     }
 
+    /* Адрес той же страницы-заявки в другом городе.
+       /ru/tbilisi/order/ → /ru/batumi/order/,
+       /ru/tbilisi/santehnik-tbilisi/order/ → /ru/batumi/santehnik-batumi/order/.
+       Для остальных страниц возвращает null — у них прежняя логика. */
+    function orderCounterpartHref(targetSlug) {
+        var parts = location.pathname.split('/').filter(Boolean);
+        var city = currentCity().slug;
+        var idx = parts.indexOf(city);
+        if (idx === -1) return null;
+        var next = parts[idx + 1] || '';
+        if (parts.indexOf('order', idx + 1) === -1) return null;
+        if (next === 'order') return '/' + LANG + '/' + targetSlug + '/order/';
+        var service = null;
+        SERVICES.forEach(function (s) {
+            for (var key in s.slugs) {
+                if (s.slugs[key] === next) service = s;
+            }
+        });
+        if (!service) return null;
+        return '/' + LANG + '/' + targetSlug + '/' + serviceSlug(service, targetSlug) + '/order/';
+    }
+
     /* ── Выпадающий список услуг ─────────────────────────── */
 
     function buildServicesDropdown() {
@@ -1324,6 +1346,8 @@
         var other = CITIES.filter(function (c) { return c.slug !== city.slug; })[0];
         var otherHref = '/' + LANG + '/' +
             (other.slug === CITIES[0].slug ? '' : other.slug + '/');
+        var otherOrderHref = orderCounterpartHref(other.slug);
+        if (otherOrderHref) otherHref = otherOrderHref;
 
         var tel = pageTel();
         var telText = tel.replace('tel:', '')
@@ -2259,7 +2283,10 @@
             // нет — главная города (или корневая /ru/).
             var slugInPath = idx !== -1 ? (parts[idx + 1] || '') : '';
             var href;
-            if (slugInPath) {
+            var orderHref = orderCounterpartHref(c.slug);
+            if (orderHref) {
+                href = orderHref;
+            } else if (slugInPath) {
                 // Страница услуги: переходим на ту же услугу в
                 // другом городе.
                 // ⚠️ Меняется не только город в пути, но и сам

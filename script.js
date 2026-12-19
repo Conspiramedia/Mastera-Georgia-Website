@@ -19,7 +19,7 @@ const i18n = {
         contactRequired:     'Укажите Telegram или WhatsApp — через них мастер свяжется с вами',
         contactModalTitle:   'Нужен Telegram или WhatsApp',
         contactModalText:    'Мастер связывается с клиентом в мессенджере: так он может прислать фото, уточнить детали и согласовать время.',
-        contactModalHint:    'Заполните любое из двух полей ниже.',
+        contactModalHint:    'Заполните поле выбранного мессенджера.',
         contactModalBtn:     'Понятно, заполню',
         closeLabel:          'Закрыть',
         submitError:         'Ошибка при отправке. Попробуйте ещё раз.',
@@ -115,7 +115,7 @@ const i18n = {
         contactRequired:     'მიუთითეთ Telegram ან WhatsApp — ხელოსანი დაგიკავშირდებათ მათი მეშვეობით',
         contactModalTitle:   'საჭიროა Telegram ან WhatsApp',
         contactModalText:    'ხელოსანი კლიენტს მესენჯერში უკავშირდება: ასე შეუძლია ფოტოს გამოგზავნა, დეტალების დაზუსტება და დროის შეთანხმება.',
-        contactModalHint:    'შეავსეთ ქვემოთ მოცემული ორიდან ნებისმიერი ველი.',
+        contactModalHint:    'შეავსეთ არჩეული მესენჯერის ველი.',
         contactModalBtn:     'გასაგებია, შევავსებ',
         closeLabel:          'დახურვა',
         submitError:         'გაგზავნისას მოხდა შეცდომა. სცადეთ კიდევ ერთხელ.',
@@ -175,7 +175,7 @@ const i18n = {
         contactRequired:     'Add Telegram or WhatsApp — this is how the specialist will reach you',
         contactModalTitle:   'Telegram or WhatsApp needed',
         contactModalText:    'Specialists contact clients through a messenger: it lets them send photos, clarify details and agree on a time.',
-        contactModalHint:    'Fill in either of the two fields below.',
+        contactModalHint:    'Fill in the contact field for the selected messenger.',
         contactModalBtn:     'Got it',
         closeLabel:          'Close',
         submitError:         'An error occurred while submitting. Please try again.',
@@ -232,7 +232,7 @@ const i18n = {
 // Нужна, чтобы проверить, какой файл реально исполняется у посетителя:
 // в консоли `MASTERA_VERSION` отвечает сразу, без сверки размеров и дат.
 // Поднимается скриптом bump-version.py вместе с остальными местами.
-const MASTERA_VERSION = '487';
+const MASTERA_VERSION = '488';
 window.MASTERA_VERSION = MASTERA_VERSION;
 
 // Личный чат владельца сервиса: сюда ведут кнопки «Написать в Telegram»
@@ -2090,11 +2090,63 @@ function initClientLeadFormLayout() {
     contactHint.textContent = t('leadContactHint');
 
     const nameLabel = addLabel(nameInput, t('a11yName'), true);
-    const telegramLabel = addLabel(telegramInput, t('a11yTelegram'), false);
-    const whatsappLabel = addLabel(whatsappInput, t('a11yWhatsapp'), false);
+    const telegramLabel = addLabel(telegramInput, t('a11yTelegram'), true);
+    const whatsappLabel = addLabel(whatsappInput, t('a11yWhatsapp'), true);
     const phoneLabel = addLabel(phoneInput, t('leadPhoneLabel'), false);
+
+    // Один канал = одно поле. Остальные input-имена и разметка остаются в DOM:
+    // sendLeadToBot и запасная отправка Formspree читают их как раньше.
+    contactTitle.id = 'leadContactTitle';
+    const channelSwitch = document.createElement('div');
+    channelSwitch.className = 'lead-form__channels';
+    channelSwitch.setAttribute('role', 'radiogroup');
+    channelSwitch.setAttribute('aria-labelledby', contactTitle.id);
+    const channelInputs = [];
+    [['whatsapp', t('a11yWhatsapp')], ['telegram', t('a11yTelegram')]].forEach(function (option) {
+        const label = document.createElement('label');
+        label.className = 'lead-form__channel';
+        const input = document.createElement('input');
+        input.type = 'radio';
+        input.name = 'contact_channel';
+        input.value = option[0];
+        if (option[0] === 'whatsapp') {
+            input.checked = true;
+            input.defaultChecked = true;
+        }
+        const text = document.createElement('span');
+        text.textContent = option[1];
+        label.appendChild(input);
+        label.appendChild(text);
+        channelSwitch.appendChild(label);
+        channelInputs.push(input);
+    });
+    if (telegramSeparator) telegramSeparator.hidden = true;
+
+    function setChannel(value, clearOther) {
+        const isWhatsapp = value === 'whatsapp';
+        channelInputs.forEach(function (input) { input.checked = input.value === value; });
+        whatsappInput.hidden = !isWhatsapp;
+        whatsappLabel.hidden = !isWhatsapp;
+        telegramInput.hidden = isWhatsapp;
+        telegramLabel.hidden = isWhatsapp;
+        if (clearOther) (isWhatsapp ? telegramInput : whatsappInput).value = '';
+        [telegramInput, whatsappInput].forEach(function (input) {
+            input.classList.remove('is-contact-missing');
+        });
+    }
+    channelInputs.forEach(function (input) {
+        input.addEventListener('change', function () {
+            if (input.checked) setChannel(input.value, true);
+        });
+    });
+    form.addEventListener('reset', function () {
+        window.setTimeout(function () { setChannel('whatsapp', false); }, 0);
+    });
+    setChannel('whatsapp', false);
+
     [telegramInput, whatsappInput].forEach(function (el) {
         if (!el) return;
+        el.setAttribute('aria-required', 'true');
         const described = (el.getAttribute('aria-describedby') || '').split(/\s+/).filter(Boolean);
         if (!described.includes(contactHint.id)) described.push(contactHint.id);
         el.setAttribute('aria-describedby', described.join(' '));
@@ -2116,8 +2168,8 @@ function initClientLeadFormLayout() {
         taskTitle, serviceLabel, serviceSelect, districtLabel, districtSelect,
         districtOtherLabel, districtOther, messageLabel, messageInput,
         q('.field-hint--warn'), photoWrap, urgentLabel,
-        contactTitle, contactHint, nameLabel, nameInput, telegramLabel,
-        telegramInput, telegramSeparator, whatsappLabel, whatsappInput,
+        contactTitle, contactHint, nameLabel, nameInput, channelSwitch,
+        whatsappLabel, whatsappInput, telegramLabel, telegramInput,
         phoneLabel, phoneInput, consentLabel, submitBtn
     ].filter(Boolean);
     const original = Array.from(form.children);
@@ -2666,11 +2718,13 @@ function showContactRequiredModal(telegramInput, whatsappInput) {
         modal.appendChild(box);
         document.body.appendChild(modal);
 
-        // Закрытие ставит фокус в Telegram: это первое из двух полей,
-        // человек сразу оказывается там, куда его просят написать.
+        // Закрытие ставит фокус в видимое поле выбранного мессенджера:
+        // неактивное поле скрыто и получить фокус не может.
         const hide = function () {
             modal.classList.remove('is-open');
-            const target = telegramInput || whatsappInput;
+            const target = [whatsappInput, telegramInput].find(function (input) {
+                return input && !input.hidden;
+            }) || whatsappInput || telegramInput;
             if (target) target.focus();
         };
 
@@ -2731,6 +2785,11 @@ function validateLeadForm(e) {
     }
 
     if (!validatePhone(phoneInput)) return false;
+    if (whatsappValue && !isValidWhatsAppContact(whatsappValue)) {
+        rejectWith('heroContactInvalid', 'lead_form');
+        whatsappInput.focus();
+        return false;
+    }
     if (telegramValue && !validateTelegram(telegramInput)) return false;
 
     // Район «Другой» обязан быть уточнён: иначе мастер получает заявку без географии

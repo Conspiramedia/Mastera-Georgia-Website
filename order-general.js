@@ -14,7 +14,22 @@
   var card = document.querySelector('.order-card');
   var contactInput = document.getElementById('contactInput');
   var contactLabel = document.getElementById('contactLabel');
+  var autoAdvanceTimer = null;
+  var wizardPhotos = [];
+  var photoBusy = false;
+  var photoGeneration = 0;
+  var MAX_WIZARD_PHOTOS = 3;
+  var MAX_WIZARD_PHOTO_BYTES = 10 * 1024 * 1024;
+  var photoInput = document.getElementById('wizardPhotoInput');
+  var photoBtn = document.getElementById('wizardPhotoBtn');
+  var photoPreviews = document.getElementById('wizardPhotoPreviews');
+  var urgentInput = document.getElementById('urgentOrder');
+  var districtSelect = document.getElementById('district');
+  var districtOtherField = document.getElementById('districtOtherField');
+  var districtOtherInput = document.getElementById('districtOther');
   var localPreview = location.protocol === 'file:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+  var formCity = document.body.getAttribute('data-order-city') || 'Тбилиси';
+  var formCitySlug = formCity === 'Батуми' ? 'batumi' : 'tbilisi';
   var BOT_URL = 'https://bot.mastera.ge/site/new-request';
 
   var SERVICES = {
@@ -54,9 +69,59 @@
       try { field.focus(); } catch (e) {}
     }
   }
+  function renderPhotos() {
+    if (!photoPreviews) return;
+    photoPreviews.textContent = '';
+    wizardPhotos.forEach(function (url, idx) {
+      var item = document.createElement('div'); item.className = 'lead-photo-thumb';
+      var img = document.createElement('img'); img.src = url; img.alt = 'Фото ' + (idx + 1);
+      var rm = document.createElement('button'); rm.type = 'button'; rm.className = 'lead-photo-remove';
+      rm.setAttribute('aria-label', 'Удалить фото ' + (idx + 1)); rm.textContent = '×';
+      rm.addEventListener('click', function () { wizardPhotos.splice(idx, 1); setError(''); renderPhotos(); });
+      item.appendChild(img); item.appendChild(rm); photoPreviews.appendChild(item);
+    });
+  }
+  function clearPhotos() {
+    photoGeneration += 1;
+    wizardPhotos = [];
+    photoBusy = false;
+    if (photoInput) photoInput.value = '';
+    renderPhotos();
+  }
+  if (photoBtn && photoInput && photoPreviews) {
+    photoBtn.addEventListener('click', function () { photoInput.click(); });
+    photoInput.addEventListener('change', async function () {
+      var files = Array.prototype.slice.call(photoInput.files || []);
+      var generation = photoGeneration;
+      photoInput.value = '';
+      if (!files.length) return;
+      setError('');
+      photoBusy = true; nextBtn.disabled = true;
+      try {
+        for (var i = 0; i < files.length; i++) {
+          if (generation !== photoGeneration) break;
+          if (wizardPhotos.length >= MAX_WIZARD_PHOTOS) { setError('Можно прикрепить не более 3 фото'); break; }
+          var file = files[i];
+          if (!file.type || file.type.indexOf('image/') !== 0) { setError('Можно прикреплять только изображения'); continue; }
+          if (file.size > MAX_WIZARD_PHOTO_BYTES) { setError('Файл слишком большой (до 10 МБ)'); continue; }
+          try {
+            var url = await compressImage(file);
+            if (generation === photoGeneration && wizardPhotos.length < MAX_WIZARD_PHOTOS) wizardPhotos.push(url);
+          } catch (err) {
+            console.error('compressImage error:', err);
+            if (generation === photoGeneration) setError('Не удалось обработать фото. Попробуйте другое изображение.');
+          }
+        }
+      } finally {
+        if (generation === photoGeneration) { photoBusy = false; nextBtn.disabled = sending; renderPhotos(); }
+      }
+    });
+  }
   function validateCurrent() {
+    if (photoBusy) return setError('Фото ещё обрабатываются — подождите секунду.');
     if (step === 1 && !chosen('problem')) return setError('Выберите, какая услуга нужна. Если сомневаетесь — выберите «Мастер на час» и опишите задачу.', form.querySelector('input[name="problem"]'));
     if (step === 2 && !document.getElementById('district').value) return setError('Выберите район — так мы подберём ближайшего мастера.', document.getElementById('district'));
+    if (step === 2 && districtSelect.value === 'Другой' && districtOtherInput.value.trim().length < 3) return setError('Уточните район или ближайший ориентир — не менее 3 символов.', districtOtherInput);
     if (step === 3 && !chosen('timing')) return setError('Выберите, когда удобно принять мастера.', form.querySelector('input[name="timing"]'));
     if (step === 5) {
       var channel = chosen('channel').value;
@@ -74,6 +139,7 @@
     return true;
   }
   function showStep(n, moveFocus) {
+    if (autoAdvanceTimer) { window.clearTimeout(autoAdvanceTimer); autoAdvanceTimer = null; }
     step = n;
     steps.forEach(function (s) { s.hidden = Number(s.dataset.step) !== n; });
     document.getElementById('stepCount').textContent = 'Шаг ' + n + ' из ' + total;
@@ -81,8 +147,12 @@
     bar.setAttribute('aria-valuenow', String(n));
     document.getElementById('progressFill').style.width = (n / total * 100) + '%';
     backBtn.hidden = n === 1;
-    nextLabel.textContent = n === total ? 'Отправить заявку' : 'Продолжить';
-    nextBtn.disabled = sending;
+    nextLabel.textContent = n === total ? 'Отправить заявку' : 'Далее';
+    nextBtn.classList.toggle('btn--large', n === total);
+    var autoNext = n === 1 || n === 3;
+    nextBtn.hidden = autoNext;
+    nextBtn.parentNode.hidden = autoNext && n === 1;
+    nextBtn.disabled = sending || photoBusy;
     setError('');
     if (moveFocus) {
       var title = steps[n - 1].querySelector('h2');
@@ -103,6 +173,12 @@
     }
     contactInput.value = '';
   }
+  function syncDistrictOther(clearValue) {
+    var isOther = districtSelect.value === 'Другой';
+    districtOtherField.hidden = !isOther;
+    districtOtherInput.required = isOther;
+    if (!isOther && clearValue) districtOtherInput.value = '';
+  }
   function makePayload() {
     var problem = chosen('problem').value;
     var service = SERVICES[problem].title;
@@ -110,15 +186,18 @@
     var channel = chosen('channel').value;
     var raw = contactInput.value.trim();
     var notes = document.getElementById('details').value.trim();
+    var isUrgent = !!(urgentInput && urgentInput.checked) || timing === 'today';
+    var districtValue = districtSelect.value;
+    var districtOther = districtValue === 'Другой' ? districtOtherInput.value.trim().slice(0, 64) : '';
     var description = 'Услуга: ' + service + '\nКогда: ' + labels[timing];
     if (notes) description += '\nКомментарий: ' + notes;
     var contact = '';
     var payload = {
-      city: 'Тбилиси', name: document.getElementById('clientName').value.trim(), phone: '',
-      district: document.getElementById('district').value, subdistrict: 'Не указан',
+      city: formCity, name: document.getElementById('clientName').value.trim(), phone: '',
+      district: districtValue, subdistrict: districtOther || 'Не указан',
       category: SERVICES[problem].category, description: description, address: 'Не указан',
       contact: '', honeypot: form.querySelector('[name="_gotcha"]').value,
-      lang: 'ru', urgent: timing === 'today', photos: [],
+      lang: 'ru', urgent: isUrgent, photos: wizardPhotos.slice(0, MAX_WIZARD_PHOTOS),
       idempotency_key: 'wizard-' + Date.now() + '-' + Math.random().toString(36).slice(2, 10),
       source: typeof getVisitSource === 'function' ? getVisitSource() : 'direct'
     };
@@ -136,7 +215,7 @@
         if (clientId) payload.client_id = clientId;
       }
     } catch (e) { /* Рекламные метки не должны мешать отправке заявки. */ }
-    return { payload: payload, problem: service, timing: labels[timing], channel: labels[channel], contact: raw, notes: notes };
+    return { payload: payload, problem: service, timing: labels[timing], channel: labels[channel], contact: raw, notes: notes, urgent: isUrgent, photoCount: wizardPhotos.length };
   }
   function sendToBot(payload) {
     if (localPreview) return new Promise(function (resolve) { window.setTimeout(function () { resolve({ ok: true, order_id: 'local-preview' }); }, 650); });
@@ -151,8 +230,10 @@
     form.hidden = true;
     success.hidden = false;
     document.getElementById('summary').textContent = '';
-    addSummary('Услуга', info.problem); addSummary('Район', info.payload.district); addSummary('Когда', info.timing);
+    addSummary('Услуга', info.problem); addSummary('Район', info.payload.district + (info.payload.subdistrict !== 'Не указан' ? ' — ' + info.payload.subdistrict : '')); addSummary('Когда', info.timing);
     if (info.notes) addSummary('Комментарий', info.notes);
+    if (info.urgent) addSummary('Срочность', 'Срочный заказ');
+    if (info.photoCount) addSummary('Фото', String(info.photoCount));
     addSummary('Связь', info.channel + ': ' + info.contact);
     document.getElementById('successLocal').hidden = !isLocal;
     var h = success.querySelector('h2');
@@ -168,15 +249,51 @@
     Array.prototype.forEach.call(form.querySelectorAll('.is-checked'), function (el) { el.classList.remove('is-checked'); });
     Array.prototype.forEach.call(form.querySelectorAll('.is-invalid'), function (el) { el.classList.remove('is-invalid'); });
     var wa = form.querySelector('input[name="channel"][value="whatsapp"]'); if (wa) wa.checked = true;
+    clearPhotos();
+    syncDistrictOther(false);
     setContactType(); showStep(1, true);
   }
 
   form.addEventListener('change', function (event) {
     if (event.target.name === 'channel') setContactType();
-    if (errBox && !errBox.hidden) setError('');
+    if (event.target === districtSelect) syncDistrictOther(true);
+    if (event.target.type !== 'file' && errBox && !errBox.hidden) setError('');
     Array.prototype.forEach.call(form.querySelectorAll('.choice'), function (el) { var i = el.querySelector('input'); if (i) el.classList.toggle('is-checked', i.checked); });
   });
-  form.addEventListener('input', function () { if (!errBox.hidden) setError(''); });
+  form.addEventListener('input', function (event) {
+    if (event.target && event.target.type === 'file') return;
+    if (!errBox.hidden) setError('');
+  });
+  function scheduleAutoAdvance(input) {
+    if (!input || sending || (step !== 1 && step !== 3)) return;
+    var fromStep = step;
+    if (autoAdvanceTimer) window.clearTimeout(autoAdvanceTimer);
+    autoAdvanceTimer = window.setTimeout(function () {
+      autoAdvanceTimer = null;
+      if (sending || step !== fromStep || chosen(input.name) !== input) return;
+      if (validateCurrent()) showStep(step + 1, true);
+    }, 220);
+  }
+  form.addEventListener('click', function (event) {
+    var input = event.target.closest ? event.target.closest('input[name="problem"], input[name="timing"]') : null;
+    if (!input || sending || (step !== 1 && step !== 3)) return;
+    // Стрелки на радио тоже шлют click с detail=0: без проверки указателя
+    // клавиатурный выбор перескакивал бы через варианты.
+    var byPointer = event.detail > 0 || (event.pointerType && event.pointerType !== '') ||
+      !!(event.sourceCapabilities && event.sourceCapabilities.firesTouchEvents);
+    if (byPointer) scheduleAutoAdvance(input);
+  });
+  form.addEventListener('keydown', function (event) {
+    var input = event.target.closest ? event.target.closest('input[name="problem"], input[name="timing"]') : null;
+    if (!input || (event.key !== ' ' && event.key !== 'Enter')) return;
+    if (sending || (step !== 1 && step !== 3)) return;
+    event.preventDefault();
+    if (!input.checked) {
+      input.checked = true;
+      input.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+    scheduleAutoAdvance(input);
+  });
   form.addEventListener('submit', function (event) {
     event.preventDefault();
     if (sending || !validateCurrent()) return;
@@ -189,8 +306,8 @@
       sending = false;
       if (!localPreview && typeof gtag === 'function') {
         var params = {
-          form_name: 'wizard_general_tbilisi',
-          form_location: 'Пошаговая заявка — Мастер в Тбилиси',
+          form_name: 'wizard_general_' + formCitySlug,
+          form_location: 'Пошаговая заявка — Мастер в ' + formCity,
           user_type: 'client',
           contact_method: 'form',
           value: 3,
@@ -207,4 +324,5 @@
   restartBtn.addEventListener('click', reset);
   document.getElementById('againBtn').addEventListener('click', reset);
   setContactType(); showStep(1, false);
+  syncDistrictOther(false);
 })();

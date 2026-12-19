@@ -80,7 +80,7 @@
 // неравномерно — один отдавал новый файл, другой старый, и сброс кэша
 // вручную (Purge Everything) требовался после КАЖДОГО деплоя. С версией в
 // адресе новый файл — это новый URL: он доезжает до людей сразу.
-const ASSET_VERSION = '479';
+const ASSET_VERSION = '481';
 
 const CACHE_NAME = `mastera-landing-v${ASSET_VERSION}`;
 
@@ -101,6 +101,8 @@ const PRECACHE_URLS = [
   // service worker'а целиком (так уже ломалось, см. «v5» выше).
   `/redesign.css?v=${ASSET_VERSION}`,
   `/redesign.js?v=${ASSET_VERSION}`,
+  `/order.css?v=${ASSET_VERSION}`,
+  `/order.js?v=${ASSET_VERSION}`,
   '/image/favicon.svg',
   '/image/favicon.ico',
   '/image/web-app-manifest-192x192.png',

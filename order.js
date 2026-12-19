@@ -158,6 +158,8 @@
   }
   function reset() {
     sending = false; form.reset(); form.hidden = false; success.hidden = true;
+    Array.prototype.forEach.call(form.querySelectorAll('.is-checked'), function (el) { el.classList.remove('is-checked'); });
+    Array.prototype.forEach.call(form.querySelectorAll('.is-invalid'), function (el) { el.classList.remove('is-invalid'); });
     var wa = form.querySelector('input[name="channel"][value="whatsapp"]'); if (wa) wa.checked = true;
     setContactType(); showStep(1, true);
   }

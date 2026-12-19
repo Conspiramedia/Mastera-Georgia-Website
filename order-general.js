@@ -283,6 +283,14 @@
       !!(event.sourceCapabilities && event.sourceCapabilities.firesTouchEvents);
     if (byPointer) scheduleAutoAdvance(input);
   });
+  // Страховка для мобильных браузеров, где синтетический click после тапа
+  // приходит с detail=0 и без pointerType. touchend летит до click, а выбор
+  // проверит отложенный колбэк: свайп без выбора карточки его не запустит.
+  form.addEventListener('touchend', function (event) {
+    var label = event.target.closest ? event.target.closest('label.choice') : null;
+    var input = label && label.querySelector('input[name="problem"], input[name="timing"]');
+    if (input) scheduleAutoAdvance(input);
+  }, { passive: true });
   form.addEventListener('keydown', function (event) {
     var input = event.target.closest ? event.target.closest('input[name="problem"], input[name="timing"]') : null;
     if (!input || (event.key !== ' ' && event.key !== 'Enter')) return;

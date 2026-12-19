@@ -338,8 +338,12 @@ a {
     transition: color 0.2s var(--ease);
 }
 
+/* Наведение (hover) — только для устройств с мышью/точным указателем.
+   На тач-экране :hover залипает после касания и оставляет подсветку при скролле. */
+@media (hover: hover) and (pointer: fine) {
 a:hover {
     color: var(--blue-600);
+}
 }
 
 .container {
@@ -464,8 +468,10 @@ p {
     color: var(--ink);
 }
 
+@media (hover: hover) and (pointer: fine) {
 .logo:hover {
     color: var(--ink);
+}
 }
 
 .logo__mark {
@@ -575,8 +581,10 @@ p {
     font-weight: 650;
 }
 
+@media (hover: hover) and (pointer: fine) {
 .site-nav__link:hover {
     color: var(--blue-700);
+}
 }
 
 /* Пункты, которые видны только в бургере.
@@ -649,8 +657,10 @@ p {
     transition: all 0.2s var(--ease);
 }
 
+@media (hover: hover) and (pointer: fine) {
 .lang-switch__btn:hover {
     color: var(--ink);
+}
 }
 
 .lang-switch__btn.is-active {
@@ -687,11 +697,18 @@ p {
     transition: border-color 0.2s var(--ease), background 0.2s var(--ease);
 }
 
-.lang-drop__btn:hover,
 .lang-drop.is-open .lang-drop__btn {
     border-color: var(--blue-400);
     background: var(--blue-100);
     color: var(--blue-700);
+}
+
+@media (hover: hover) and (pointer: fine) {
+.lang-drop__btn:hover {
+    border-color: var(--blue-400);
+    background: var(--blue-100);
+    color: var(--blue-700);
+}
 }
 
 .lang-drop__globe {
@@ -764,9 +781,11 @@ p {
     transition: background 0.16s var(--ease), color 0.16s var(--ease);
 }
 
+@media (hover: hover) and (pointer: fine) {
 .lang-drop__item:hover {
     background: var(--soft);
     color: var(--blue-700);
+}
 }
 
 .lang-drop__item.is-active {
@@ -826,8 +845,10 @@ p {
     transition: background 0.2s var(--ease);
 }
 
+@media (hover: hover) and (pointer: fine) {
 .burger:hover {
     background: var(--blue-100);
+}
 }
 
 .burger span {
@@ -981,8 +1002,10 @@ p {
     font-weight: 680;
 }
 
+@media (hover: hover) and (pointer: fine) {
 .mobile-menu__link:hover {
     color: var(--blue-700);
+}
 }
 
 .mobile-menu__icon {
@@ -1039,12 +1062,20 @@ p {
     transition: background-color 0.18s var(--ease), color 0.18s var(--ease);
 }
 
-.mobile-menu__phone-eye:hover,
 .mobile-menu__phone-eye:focus-visible {
     /* Своего светло-синего в палитре нет, берём прозрачный от
        основного синего — он подстроится при смене палитры. */
     background: rgba(61, 139, 255, 0.12);
     color: var(--blue-500);
+}
+
+@media (hover: hover) and (pointer: fine) {
+.mobile-menu__phone-eye:hover {
+    /* Своего светло-синего в палитре нет, берём прозрачный от
+       основного синего — он подстроится при смене палитры. */
+    background: rgba(61, 139, 255, 0.12);
+    color: var(--blue-500);
+}
 }
 
 .mobile-menu__phone-eye svg {
@@ -1092,6 +1123,7 @@ p {
     box-shadow: 0 10px 26px rgba(31, 98, 210, 0.28);
 }
 
+@media (hover: hover) and (pointer: fine) {
 .button--primary:hover {
     /* ⚠️ Затемнение, а не осветление: прежний --blue-600 давал
        белому тексту 4.23:1 при норме 4.5 — наведение делало
@@ -1105,6 +1137,7 @@ p {
     transform: translateY(-2px);
     box-shadow: 0 14px 32px rgba(31, 98, 210, 0.35);
 }
+}
 
 
 .button--ghost {
@@ -1113,10 +1146,12 @@ p {
     box-shadow: var(--shadow-sm);
 }
 
+@media (hover: hover) and (pointer: fine) {
 .button--ghost:hover {
     background: var(--white);
     color: var(--ink);
     transform: translateY(-2px);
+}
 }
 
 .button--large {
@@ -1178,9 +1213,11 @@ p {
     transition: transform 0.2s var(--ease);
 }
 
+@media (hover: hover) and (pointer: fine) {
 .button:hover::after,
 .cta-strip__btn:hover::after {
     transform: translateX(3px);
+}
 }
 
 /* `.cta-strip__btn` не был flex-контейнером — без этого стрелка
@@ -1400,10 +1437,12 @@ p {
     transition: background-color 0.2s var(--ease), border-color 0.2s var(--ease);
 }
 
+@media (hover: hover) and (pointer: fine) {
 .hero__price:hover {
     background: var(--blue-100);
     border-color: var(--blue-600);
     color: var(--ink);
+}
 }
 
 .hero__price__label {
@@ -1435,8 +1474,10 @@ p {
     transition: transform 0.25s var(--ease);
 }
 
+@media (hover: hover) and (pointer: fine) {
 .hero__price:hover .hero__price__more svg {
     transform: translateX(4px);
+}
 }
 
 .hero__cta {
@@ -1630,8 +1671,10 @@ p {
     text-underline-offset: 2px;
 }
 
+@media (hover: hover) and (pointer: fine) {
 .legal a:hover {
     color: var(--blue-600);
+}
 }
 
 .legal strong {
@@ -1834,9 +1877,11 @@ p {
     font-weight: 700;
 }
 
+@media (hover: hover) and (pointer: fine) {
 .nav-dropdown__grid a:hover {
     background: var(--soft);
     color: var(--blue-700);
+}
 }
 
 /* ── Панель районов ───────────────────────────────────────
@@ -1906,9 +1951,11 @@ p {
     font-weight: 750;
 }
 
+@media (hover: hover) and (pointer: fine) {
 .nav-dropdown__all:hover {
     background: var(--navy-850);
     color: var(--white);
+}
 }
 
 .nav-dropdown__all svg {
@@ -1918,8 +1965,10 @@ p {
     transition: transform 0.2s var(--ease);
 }
 
+@media (hover: hover) and (pointer: fine) {
 .nav-dropdown__all:hover svg {
     transform: translateX(4px);
+}
 }
 
 /* ── Телефон под глазом ──────────────────────────────────── */
@@ -1942,10 +1991,16 @@ p {
     transition: background-color 0.18s var(--ease), color 0.18s var(--ease);
 }
 
-.topbar__phone-eye:hover,
 .topbar__phone-eye:focus-visible {
     background: rgba(255, 255, 255, 0.12);
     color: var(--white);
+}
+
+@media (hover: hover) and (pointer: fine) {
+.topbar__phone-eye:hover {
+    background: rgba(255, 255, 255, 0.12);
+    color: var(--white);
+}
 }
 
 .topbar__phone-eye svg {
@@ -2015,8 +2070,10 @@ p {
     transition: background-color 0.18s var(--ease);
 }
 
+@media (hover: hover) and (pointer: fine) {
 .city-modal__close:hover {
     background: var(--line);
+}
 }
 
 .city-modal__close svg {
@@ -2056,11 +2113,13 @@ p {
                 transform 0.18s var(--ease);
 }
 
+@media (hover: hover) and (pointer: fine) {
 .city-card:hover {
     border-color: var(--blue-400);
     color: var(--ink);
     transform: translateY(-2px);
     box-shadow: 0 12px 28px rgba(16, 56, 120, 0.12);
+}
 }
 
 /* Город, на котором посетитель сейчас. */
@@ -2187,8 +2246,10 @@ body.modal-open {
     transition: background-color 0.18s var(--ease);
 }
 
+@media (hover: hover) and (pointer: fine) {
 .ty-modal__close:hover {
     background: var(--line);
+}
 }
 
 .ty-modal__close svg {
@@ -2357,8 +2418,10 @@ body.modal-open {
     font-weight: 700;
 }
 
+@media (hover: hover) and (pointer: fine) {
 .topbar__phone:hover {
     color: var(--blue-400);
+}
 }
 
 /* На телефоне, как у донора: часы слева, телефон справа, а
@@ -2429,9 +2492,11 @@ body.modal-open {
     white-space: nowrap;
 }
 
+@media (hover: hover) and (pointer: fine) {
 .city-pill:hover {
     border-color: var(--blue-400);
     color: var(--blue-700);
+}
 }
 
 .city-pill svg {
@@ -2465,8 +2530,10 @@ body.modal-open {
     color: var(--muted);
 }
 
+@media (hover: hover) and (pointer: fine) {
 .breadcrumbs a:hover {
     color: var(--blue-700);
+}
 }
 
 .breadcrumbs__sep {
@@ -2581,9 +2648,11 @@ body.modal-open {
     transition: background-color 0.2s var(--ease);
 }
 
+@media (hover: hover) and (pointer: fine) {
 .u-quick-price:hover {
     background: rgba(255, 255, 255, 0.09);
     color: var(--white);
+}
 }
 
 .u-quick-price__label {
@@ -2615,8 +2684,10 @@ body.modal-open {
     transition: transform 0.25s var(--ease);
 }
 
+@media (hover: hover) and (pointer: fine) {
 .u-quick-price:hover .u-quick-price__more svg {
     transform: translateX(4px);
+}
 }
 
 /* ── Кнопки hero ─────────────────────────────────────────── */
@@ -2658,6 +2729,7 @@ body.modal-open {
                 background-color 0.2s var(--ease);
 }
 
+@media (hover: hover) and (pointer: fine) {
 .v-button:hover {
     /* ⚠️ Наведение ЗАТЕМНЯЕТ, а не осветляет. Прежний --blue-500
        давал 3.31:1 — хуже обычного состояния; --blue-600 тоже не
@@ -2669,6 +2741,7 @@ body.modal-open {
     color: var(--white);
     transform: translateY(-2px);
     box-shadow: 0 12px 28px rgba(25, 96, 210, 0.38);
+}
 }
 
 .v-button svg {
@@ -2693,6 +2766,7 @@ body.modal-open {
     box-shadow: none;
 }
 
+@media (hover: hover) and (pointer: fine) {
 .v-button--ghost:hover {
     /* Синяя кнопка на наведение затемняется (см. выше); этой
        затемняться некуда — она прозрачная. Поэтому отклик даём
@@ -2701,6 +2775,7 @@ body.modal-open {
     border-color: rgba(213, 231, 255, 0.75);
     color: var(--white);
     box-shadow: none;
+}
 }
 
 .v-hero-note {
@@ -2875,8 +2950,10 @@ body.modal-open {
     text-underline-offset: 2px;
 }
 
+@media (hover: hover) and (pointer: fine) {
 .v-consent a:hover {
     color: var(--blue-600);
+}
 }
 
 /* ── Панель якорных ссылок под hero ──────────────────────── */
@@ -2903,8 +2980,10 @@ body.modal-open {
     font-weight: 700;
 }
 
+@media (hover: hover) and (pointer: fine) {
 .v-jumpbar a:hover {
     color: var(--blue-700);
+}
 }
 
 /* ── Планшет и телефон ───────────────────────────────────── */
@@ -3083,8 +3162,10 @@ body.modal-open {
     text-underline-offset: 2px;
 }
 
+@media (hover: hover) and (pointer: fine) {
 .reviews__score-label a:hover {
     color: var(--white);
+}
 }
 
 /* Главная ссылка ведёт к доказательствам — отзывам в Google.
@@ -3118,9 +3199,14 @@ body.modal-open {
     transition: color 0.2s var(--ease);
 }
 
-.reviews__write-link:hover,
 .reviews__write-link:focus-visible {
     color: var(--white);
+}
+
+@media (hover: hover) and (pointer: fine) {
+.reviews__write-link:hover {
+    color: var(--white);
+}
 }
 
 .reviews__grid {
@@ -3381,10 +3467,12 @@ body.modal-open {
                 border-color 0.25s var(--ease);
 }
 
+@media (hover: hover) and (pointer: fine) {
 .service-card:hover {
     transform: translateY(-4px);
     border-color: var(--blue-400);
     box-shadow: var(--shadow-md);
+}
 }
 
 .service-card__icon {
@@ -3462,8 +3550,10 @@ body.modal-open {
     transition: transform 0.25s var(--ease);
 }
 
+@media (hover: hover) and (pointer: fine) {
 .service-card:hover .service-card__arrow svg {
     transform: translateX(4px);
+}
 }
 
 /* ============================================================
@@ -3570,11 +3660,13 @@ body.modal-open {
     transition: all 0.2s var(--ease);
 }
 
+@media (hover: hover) and (pointer: fine) {
 .district-card:hover {
     border-color: var(--blue-400);
     background: var(--blue-100);
     color: var(--blue-700);
     transform: translateY(-2px);
+}
 }
 
 .district-card svg {
@@ -3624,8 +3716,10 @@ body.modal-open {
 /* ⚠️ При наведении карточка целиком красится в синий, и
    подсказка вместе с ней теряла бы свою приглушённость —
    возвращаем ей отдельный, чуть светлее основного текста. */
+@media (hover: hover) and (pointer: fine) {
 .district-card:hover .district-card__hint {
     color: var(--blue-500);
+}
 }
 
 /* Стрелка справа: карточка — ссылка на лендинг района, но
@@ -3651,9 +3745,11 @@ body.modal-open {
     transition: opacity 0.2s var(--ease), transform 0.2s var(--ease);
 }
 
+@media (hover: hover) and (pointer: fine) {
 .district-card:hover::after {
     opacity: 1;
     transform: translateX(3px);
+}
 }
 
 /* ============================================================
@@ -3851,9 +3947,11 @@ select.form-control {
 
 /* Наведение: поле чуть подсвечивается — список выглядит нажимаемым,
    а не просто текстовым полем. */
+@media (hover: hover) and (pointer: fine) {
 select.form-control:hover {
     border-color: var(--blue-500);
     background-color: #fbfcfe;
+}
 }
 
 /* В фокусе стрелка синеет заодно с рамкой: взгляд не теряет поле,
@@ -4219,9 +4317,11 @@ html[lang="ka"] .final-cta__buttons .button {
     transition: border-color 0.2s var(--ease), background-color 0.2s var(--ease);
 }
 
+@media (hover: hover) and (pointer: fine) {
 .site-footer__city:hover {
     border-color: var(--blue-500);
     background: rgba(255, 255, 255, 0.09);
+}
 }
 
 .site-footer__city-icon {
@@ -4267,8 +4367,10 @@ html[lang="ka"] .final-cta__buttons .button {
     transition: transform 0.2s var(--ease);
 }
 
+@media (hover: hover) and (pointer: fine) {
 .site-footer__city:hover .site-footer__city-arrow {
     transform: translateX(3px);
+}
 }
 
 .site-footer__links {
@@ -4349,8 +4451,10 @@ html[lang="ka"] .final-cta__buttons .button {
     color: rgba(255, 255, 255, 0.62);
 }
 
+@media (hover: hover) and (pointer: fine) {
 .site-footer a:hover {
     color: var(--white);
+}
 }
 
 .site-footer__bottom {
@@ -4931,10 +5035,12 @@ html[lang="ka"] .final-cta__buttons .button {
                 box-shadow 0.2s var(--ease);
 }
 
+@media (hover: hover) and (pointer: fine) {
 .price-preview:hover {
     border-color: var(--blue-400);
     transform: translateY(-2px);
     box-shadow: var(--shadow-md);
+}
 }
 
 .price-preview__unit {
@@ -5001,9 +5107,11 @@ a.price-preview .price-preview__value::after {
     transition: opacity 0.2s var(--ease), transform 0.2s var(--ease);
 }
 
+@media (hover: hover) and (pointer: fine) {
 a.price-preview:hover .price-preview__value::after {
     opacity: 1;
     transform: translateX(3px);
+}
 }
 
 /* CTA-строка на тёмном фоне — единственный тёмный акцент в
@@ -5257,10 +5365,12 @@ a.price-preview:hover .price-preview__value::after {
                 box-shadow 0.2s var(--ease);
 }
 
+@media (hover: hover) and (pointer: fine) {
 .area-card:hover {
     border-color: var(--blue-500);
     transform: translateY(-2px);
     box-shadow: var(--shadow-md);
+}
 }
 
 /* Стрелка перехода. Фоном-картинкой, а не символом «→»:
@@ -5279,9 +5389,11 @@ a.price-preview:hover .price-preview__value::after {
     transition: opacity 0.2s var(--ease), transform 0.2s var(--ease);
 }
 
+@media (hover: hover) and (pointer: fine) {
 .area-card:hover::after {
     opacity: 1;
     transform: translateX(3px);
+}
 }
 
 /* Название и подсказка — в первой колонке, одна под другой.
@@ -5473,9 +5585,11 @@ a.price-preview:hover .price-preview__value::after {
     transition: text-decoration-color 0.18s var(--ease);
 }
 
+@media (hover: hover) and (pointer: fine) {
 .works-list a:hover,
 .prose a.footer-link:hover {
     text-decoration-color: var(--blue-700);
+}
 }
 
 /* ============================================================
@@ -5734,11 +5848,16 @@ a.price-preview:hover .price-preview__value::after {
    :visited — на случай, если ссылку уже открывали.
    Обратную связь на нажатие даёт затемнение фона (::after), а не
    смена цвета текста. */
-.contact-bar__btn:hover,
 .contact-bar__btn:focus,
 .contact-bar__btn:active,
 .contact-bar__btn:visited {
     color: #fff;
+}
+
+@media (hover: hover) and (pointer: fine) {
+.contact-bar__btn:hover {
+    color: #fff;
+}
 }
 
 /* Белый кружок под обоими логотипами: кнопки тёмные, и без
@@ -5965,9 +6084,11 @@ a.price-preview:hover .price-preview__value::after {
     transition: background-color 0.2s var(--ease), color 0.2s var(--ease);
 }
 
+@media (hover: hover) and (pointer: fine) {
 .lead-modal__close:hover {
     background: var(--blue-100);
     color: var(--blue-700);
+}
 }
 
 .lead-modal__close:focus-visible {
@@ -6053,9 +6174,11 @@ a.price-preview:hover .price-preview__value::after {
     transition: background-color 0.2s var(--ease), border-color 0.2s var(--ease);
 }
 
+@media (hover: hover) and (pointer: fine) {
 .lead-modal__city-btn:hover {
     border-color: var(--blue-500);
     background: #d8e8ff;
+}
 }
 
 .lead-modal__city-btn svg {
@@ -6080,8 +6203,10 @@ a.price-preview:hover .price-preview__value::after {
 /* Лёгкий сдвиг вниз по наведению — подсказка, что откроется
    список, а не переход на другую страницу. Поворот на 180°
    приберегли для момента, когда окно городов реально открыто. */
+@media (hover: hover) and (pointer: fine) {
 .lead-modal__city-btn:hover .lead-modal__city-chev {
     transform: translateY(2px);
+}
 }
 
 /* Форма переехала в окно: рамка и тень здесь лишние — их уже
@@ -6220,9 +6345,11 @@ a.price-preview:hover .price-preview__value::after {
     transition: background-color 0.2s var(--ease), transform 0.2s var(--ease);
 }
 
+@media (hover: hover) and (pointer: fine) {
 .cta-strip__btn:hover {
     background: #d8e8ff;
     transform: translateY(-2px);
+}
 }
 
 @media (max-width: 768px) {
@@ -6533,11 +6660,18 @@ a.price-preview:hover .price-preview__value::after {
     box-shadow: none;
 }
 
-.faq-cta__actions .button--ghost:hover,
 .faq-cta__actions .button--ghost:focus-visible {
     border-color: rgba(255, 255, 255, 0.5);
     background: rgba(255, 255, 255, 0.08);
     color: var(--white);
+}
+
+@media (hover: hover) and (pointer: fine) {
+.faq-cta__actions .button--ghost:hover {
+    border-color: rgba(255, 255, 255, 0.5);
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--white);
+}
 }
 
 /* ── «Позвонить» — главное действие блока, поэтому парящая:
@@ -6554,7 +6688,6 @@ a.price-preview:hover .price-preview__value::after {
     transition: transform 0.15s var(--ease), box-shadow 0.15s var(--ease);
 }
 
-.faq-cta__call:hover,
 .faq-cta__call:focus-visible {
     background: var(--white);
     color: var(--ink);
@@ -6563,6 +6696,18 @@ a.price-preview:hover .price-preview__value::after {
        её относительно соседней кнопки, и строка встала бы криво. */
     transform: translateY(-2px);
     box-shadow: var(--shadow-lg);
+}
+
+@media (hover: hover) and (pointer: fine) {
+.faq-cta__call:hover {
+    background: var(--white);
+    color: var(--ink);
+    /* Приподнимаем ещё на 2 px — жест «кнопка откликается».
+       ⚠️ Сдвиг только по hover: постоянный translateY сместил бы
+       её относительно соседней кнопки, и строка встала бы криво. */
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lg);
+}
 }
 
 /* ⚠️ Размер inline-иконке внутри кнопки нужно задавать явно.
@@ -6693,6 +6838,7 @@ a.price-preview:hover .price-preview__value::after {
                 box-shadow 0.2s var(--ease);
 }
 
+@media (hover: hover) and (pointer: fine) {
 .est-card__btn:hover {
     /* ⚠️ Затемнение, как у .button--primary и .v-button: прежний
        --blue-600 давал белому тексту 4.23:1 при норме 4.5, то
@@ -6700,6 +6846,7 @@ a.price-preview:hover .price-preview__value::after {
     background: #1b57bb;
     transform: translateY(-2px);
     box-shadow: 0 14px 32px rgba(31, 98, 210, 0.35);
+}
 }
 
 .est-card__btn svg {
@@ -6800,11 +6947,13 @@ html[lang="ka"] .final-cta__actions .button {
     color: var(--navy-900);
 }
 
+@media (hover: hover) and (pointer: fine) {
 .button--white:hover {
     background: var(--white);
     color: var(--navy-900);
     transform: translateY(-2px);
     box-shadow: 0 14px 32px rgba(0, 0, 0, 0.28);
+}
 }
 
 /* Второстепенная кнопка на тёмном. Обычная --ghost светлая и
@@ -6815,11 +6964,13 @@ html[lang="ka"] .final-cta__actions .button {
     color: var(--white);
 }
 
+@media (hover: hover) and (pointer: fine) {
 .button--ghost-dark:hover {
     border-color: rgba(255, 255, 255, 0.4);
     background: rgba(255, 255, 255, 0.15);
     color: var(--white);
     transform: translateY(-2px);
+}
 }
 
 .button--ghost-dark svg,
@@ -7212,8 +7363,10 @@ html[lang="ka"] .final-cta__actions .button {
     transform: rotate(-135deg) translate(-2px, -2px);
 }
 
+@media (hover: hover) and (pointer: fine) {
 .m-faq__q:hover {
     color: var(--blue-700);
+}
 }
 
 .m-faq__a {
@@ -7445,10 +7598,16 @@ html[lang="ka"] .final-cta__actions .button {
     transition: background 0.15s, color 0.15s;
 }
 
-.exit-offer__close:hover,
 .exit-offer__close:focus-visible {
     background: #eef2f7;
     color: #0b1f44;
+}
+
+@media (hover: hover) and (pointer: fine) {
+.exit-offer__close:hover {
+    background: #eef2f7;
+    color: #0b1f44;
+}
 }
 
 .exit-offer__title {
@@ -7490,16 +7649,23 @@ html[lang="ka"] .final-cta__actions .button {
    fill="currentColor". Закрепляем белый для всех состояний: на зелёном
    и голубом фоне любой другой цвет читается как ошибка. */
 .exit-offer__btn,
-.exit-offer__btn:hover,
 .exit-offer__btn:focus,
 .exit-offer__btn:active,
 .exit-offer__btn:visited {
     color: #fff;
 }
 
+@media (hover: hover) and (pointer: fine) {
+.exit-offer__btn:hover {
+    color: #fff;
+}
+}
+
+@media (hover: hover) and (pointer: fine) {
 .exit-offer__btn:hover {
     transform: translateY(-2px);
     filter: brightness(1.04);
+}
 }
 
 .exit-offer__btn svg {
@@ -7553,8 +7719,10 @@ html[lang="ka"] .final-cta__actions .button {
     background: #2f6fed;
 }
 
+@media (hover: hover) and (pointer: fine) {
 .contact-required__btn:hover {
     background: #2560d8;
+}
 }
 
 /* Подсветка полей, из-за которых окно появилось. Снимается по вводу —
@@ -7567,4 +7735,13 @@ html[lang="ka"] .final-cta__actions .button {
 .form-control.is-contact-missing:focus {
     border-color: #e0574a;
     box-shadow: 0 0 0 3px rgba(224, 87, 74, 0.16);
+}
+
+/* iOS Safari приближает страницу при фокусе на поле с кеглем меньше 16 px.
+   16 px на сенсорном экране/мобильной раскладке отключает автозум:
+   поле просто получает фокус. На десктопе размеры не меняются. */
+@media (hover: none) and (pointer: coarse), (max-width: 1060px) {
+    .form-control {
+        font-size: 16px;
+    }
 }

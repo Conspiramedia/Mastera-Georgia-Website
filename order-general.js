@@ -14,6 +14,8 @@
   var card = document.querySelector('.order-card');
   var contactInput = document.getElementById('contactInput');
   var contactLabel = document.getElementById('contactLabel');
+  var contactDrafts = { whatsapp: '+', telegram: '' };
+  var activeContactChannel = '';
   var autoAdvanceTimer = null;
   var wizardPhotos = [];
   var photoBusy = false;
@@ -51,9 +53,11 @@
   function chosen(name) { return form.querySelector('input[name="' + name + '"]:checked'); }
   function normalizedPhone(raw) {
     var d = raw.replace(/\D/g, '');
+    if (!d) return '';
+    // Международный набор с «00» — тот же код страны, что и после «+».
+    if (d.indexOf('00') === 0) d = d.slice(2);
     if (d.length === 9) return '+995' + d;
     if (d.length === 10 && d.charAt(0) === '0') return '+995' + d.slice(1);
-    if (d.length === 12 && d.indexOf('995') === 0) return '+' + d;
     return '+' + d;
   }
   function telegramName(raw) {
@@ -127,8 +131,9 @@
       var channel = chosen('channel').value;
       var raw = contactInput.value.trim();
       if (channel === 'whatsapp') {
-        var digits = raw.replace(/\D/g, '');
-        if (!raw || digits.length < 9 || digits.length > 15) return setError('Укажите номер WhatsApp с кодом страны, например +995 555 123 456.', contactInput);
+        var normalized = normalizedPhone(raw);
+        var normalizedDigits = normalized.replace(/\D/g, '');
+        if (!raw || !/^\+?[0-9\s().-]+$/.test(raw) || normalizedDigits.length < 10 || normalizedDigits.length > 15) return setError('Укажите номер WhatsApp с кодом любой страны или 9 цифр местного номера — например, +995 555 123 456 или +49 151 23456789.', contactInput);
       } else {
         var tg = telegramName(raw);
         if (!/^[A-Za-z0-9_]{5,32}$/.test(tg)) return setError('Укажите Telegram-имя латиницей: например, @anna_tbilisi.', contactInput);
@@ -162,6 +167,10 @@
   }
   function setContactType() {
     var channel = chosen('channel').value;
+    if (activeContactChannel && activeContactChannel !== channel) contactDrafts[activeContactChannel] = contactInput.value;
+    activeContactChannel = channel;
+    if (channel === 'whatsapp' && !contactDrafts.whatsapp) contactDrafts.whatsapp = '+';
+    contactInput.value = contactDrafts[channel] || '';
     if (channel === 'telegram') {
       contactLabel.innerHTML = 'Ваш Telegram <b aria-hidden="true">*</b>';
       contactInput.type = 'text'; contactInput.inputMode = 'text'; contactInput.autocomplete = 'off';
@@ -171,7 +180,6 @@
       contactInput.type = 'tel'; contactInput.inputMode = 'tel'; contactInput.autocomplete = 'tel';
       contactInput.placeholder = '+995 555 123 456';
     }
-    contactInput.value = '';
   }
   function syncDistrictOther(clearValue) {
     var isOther = districtSelect.value === 'Другой';
@@ -251,6 +259,7 @@
     var wa = form.querySelector('input[name="channel"][value="whatsapp"]'); if (wa) wa.checked = true;
     clearPhotos();
     syncDistrictOther(false);
+    contactDrafts.whatsapp = '+'; contactDrafts.telegram = ''; activeContactChannel = '';
     setContactType(); showStep(1, true);
   }
 

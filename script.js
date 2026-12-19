@@ -232,7 +232,7 @@ const i18n = {
 // Нужна, чтобы проверить, какой файл реально исполняется у посетителя:
 // в консоли `MASTERA_VERSION` отвечает сразу, без сверки размеров и дат.
 // Поднимается скриптом bump-version.py вместе с остальными местами.
-const MASTERA_VERSION = '493';
+const MASTERA_VERSION = '494';
 window.MASTERA_VERSION = MASTERA_VERSION;
 
 // Личный чат владельца сервиса: сюда ведут кнопки «Написать в Telegram»
@@ -612,15 +612,14 @@ function formatGeorgianPhone(raw) {
 // никакого «+995» не навязываем: оставляем ведущий «+» (если был) и цифры.
 //
 // Зеркало normalize_whatsapp в боте (validators.py): 10–15 цифр по E.164.
-// Короче 10 цифр — почти наверняка местный номер без кода страны, ему
-// дописываем грузинский код, иначе бот такой контакт отбросит.
+// Местный грузинский номер из 9 цифр (в том числе после уже подставленного «+»)
+// получает код +995. Международный набор с «00» превращаем в «+».
 function normalizeWhatsappPhone(value) {
-    const digits = (value || '').replace(/\D/g, '');
+    let digits = (value || '').replace(/\D/g, '');
     if (!digits) return '';
-    // Ровно 9 цифр — местный грузинский номер, набранный без кода страны
-    // («555123456»). Дописываем 995 сами: бот принимает WhatsApp только с
-    // кодом страны (normalize_whatsapp: 10-15 цифр), иначе контакт отбросится.
+    if (digits.indexOf('00') === 0) digits = digits.slice(2);
     if (digits.length === PHONE_SUBSCRIBER_DIGITS) return '+995' + digits;
+    if (digits.length === PHONE_SUBSCRIBER_DIGITS + 1 && digits.charAt(0) === '0') return '+995' + digits.slice(1);
     return '+' + digits.substring(0, 15);
 }
 
@@ -632,8 +631,11 @@ function normalizeWhatsappPhone(value) {
 function isValidWhatsAppContact(value) {
     const raw = String(value || '').trim();
     if (!raw || !/^\+?[0-9\s().-]+$/.test(raw)) return false;
-    const digits = raw.replace(/\D/g, '');
-    if (!raw.startsWith('+') && digits.length === PHONE_SUBSCRIBER_DIGITS) return true;
+    let digits = raw.replace(/\D/g, '');
+    if (digits.indexOf('00') === 0) digits = digits.slice(2);
+    if (digits.length === PHONE_SUBSCRIBER_DIGITS) return true;
+    // Набранный с нуля местный грузинский номер: 0 + 9 цифр → +995 + 9 цифр.
+    if (digits.length === PHONE_SUBSCRIBER_DIGITS + 1 && digits.charAt(0) === '0') return true;
     return digits.length >= 10 && digits.length <= 15;
 }
 
@@ -745,7 +747,7 @@ function initPhoneFormatting() {
             if (!el.value.trim()) return;
             const hasPlus = el.value.trimStart().startsWith('+');
             const digits = el.value.replace(/\D/g, '').substring(0, 15);
-            el.value = digits ? (hasPlus ? '+' : '') + digits : '';
+            el.value = digits ? (hasPlus ? '+' : '') + digits : (hasPlus ? '+' : '');
         });
     });
 }
@@ -2122,27 +2124,29 @@ function initClientLeadFormLayout() {
     });
     if (telegramSeparator) telegramSeparator.hidden = true;
 
-    function setChannel(value, clearOther) {
+    function setChannel(value) {
         const isWhatsapp = value === 'whatsapp';
         channelInputs.forEach(function (input) { input.checked = input.value === value; });
         whatsappInput.hidden = !isWhatsapp;
         whatsappLabel.hidden = !isWhatsapp;
         telegramInput.hidden = isWhatsapp;
         telegramLabel.hidden = isWhatsapp;
-        if (clearOther) (isWhatsapp ? telegramInput : whatsappInput).value = '';
+        // Черновики обоих мессенджеров сохраняем: вернувшись к каналу,
+        // пользователь видит уже введённый номер/ник, а не пустое поле.
+        if (isWhatsapp && !whatsappInput.value.trim()) whatsappInput.value = '+';
         [telegramInput, whatsappInput].forEach(function (input) {
             input.classList.remove('is-contact-missing');
         });
     }
     channelInputs.forEach(function (input) {
         input.addEventListener('change', function () {
-            if (input.checked) setChannel(input.value, true);
+            if (input.checked) setChannel(input.value);
         });
     });
     form.addEventListener('reset', function () {
-        window.setTimeout(function () { setChannel('whatsapp', false); }, 0);
+        window.setTimeout(function () { setChannel('whatsapp'); }, 0);
     });
-    setChannel('whatsapp', false);
+    setChannel('whatsapp');
 
     [telegramInput, whatsappInput].forEach(function (el) {
         if (!el) return;

@@ -146,7 +146,7 @@
     var bar = document.querySelector('.wizard-progress');
     bar.setAttribute('aria-valuenow', String(n));
     document.getElementById('progressFill').style.width = (n / total * 100) + '%';
-    backBtn.hidden = n === 1;
+    backBtn.hidden = n === 1 || n === total;
     nextLabel.textContent = n === total ? 'Отправить заявку' : 'Далее';
     nextBtn.classList.toggle('btn--large', n === total);
     var autoNext = n === 1 || n === 3;

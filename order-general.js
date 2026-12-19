@@ -156,7 +156,7 @@
     setError('');
     if (moveFocus) {
       var title = steps[n - 1].querySelector('h2');
-      if (window.innerWidth <= 900) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      if (window.innerWidth <= 1060) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
       window.setTimeout(function () { try { title.focus({ preventScroll: true }); } catch (e) { title.focus(); } }, 40);
     }
   }
@@ -242,7 +242,7 @@
       ? 'Все пять шагов пройдены. На рабочем сайте здесь заявка уйдёт диспетчеру, а пока это только локальная проверка.'
       : 'Диспетчер свяжется с вами в течение часа в рабочее время, уточнит детали и поможет согласовать выезд.';
     try { h.focus({ preventScroll: true }); } catch (e) {}
-    if (window.innerWidth <= 900) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (window.innerWidth <= 1060) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
   function reset() {
     sending = false; form.reset(); form.hidden = false; success.hidden = true;

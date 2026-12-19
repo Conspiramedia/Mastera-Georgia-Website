@@ -21,7 +21,7 @@ body.order-page{margin:0;min-height:100vh;background:radial-gradient(900px 500px
 .order-trust__time{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
 .order-trust__time svg{width:15px;height:15px;flex:0 0 auto;color:#fff}
 .order-trust span{font-size:12px;color:#a5bddb}
-.order-card{min-height:640px;padding:32px 32px 28px;border:1px solid rgba(213,226,243,.75);border-radius:30px;background:var(--oo-surface);box-shadow:0 24px 58px rgba(28,66,115,.1)}
+.order-card{min-height:640px;padding:32px 32px 28px;border:1px solid rgba(213,226,243,.75);border-radius:30px;background:var(--oo-surface);box-shadow:0 24px 58px rgba(28,66,115,.1);scroll-margin-top:calc(var(--header-height) + 12px)}
 .wizard-top{display:flex;justify-content:space-between;align-items:center;gap:12px;color:var(--oo-muted);font-size:12px;font-weight:700;letter-spacing:.035em;text-transform:uppercase}
 .wizard-restart{border:0;padding:0;background:none;color:var(--oo-blue);font-family:inherit;font-size:12px;font-weight:650;text-decoration:underline;text-underline-offset:3px}
 .wizard-progress{height:5px;margin:13px 0 35px;border-radius:99px;background:#e7eef8;overflow:hidden}

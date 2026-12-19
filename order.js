@@ -113,7 +113,7 @@
       contact: '', honeypot: form.querySelector('[name="_gotcha"]').value,
       lang: 'ru', urgent: timing === 'today', photos: [],
       idempotency_key: 'wizard-' + Date.now() + '-' + Math.random().toString(36).slice(2, 10),
-      source: 'site-wizard-plumber-tbilisi'
+      source: typeof getVisitSource === 'function' ? getVisitSource() : 'direct'
     };
     if (channel === 'whatsapp') {
       var phone = normalizedPhone(raw); payload.phone = phone; contact = '🟢 WhatsApp: ' + phone;
@@ -121,6 +121,14 @@
       contact = '✈️ Telegram: @' + telegramName(raw);
     }
     payload.contact = contact;
+    try {
+      var ad = typeof getAdClickPayload === 'function' ? getAdClickPayload() : null;
+      if (ad) { for (var key in ad) payload[key] = ad[key]; }
+      if (typeof getGaClientId === 'function') {
+        var clientId = getGaClientId();
+        if (clientId) payload.client_id = clientId;
+      }
+    } catch (e) { /* Рекламные метки не должны мешать отправке заявки. */ }
     return { payload: payload, problem: labels[problem], timing: labels[timing], channel: labels[channel], contact: raw, notes: notes };
   }
   function sendToBot(payload) {
@@ -168,7 +176,22 @@
   });
   function sendData() {
     var info = makePayload(); sending = true; nextBtn.disabled = true; nextLabel.textContent = 'Отправляем…'; setError('');
-    sendToBot(info.payload).then(function () { sending = false; showSuccess(info, localPreview); })
+    sendToBot(info.payload).then(function () {
+      sending = false;
+      if (!localPreview && typeof gtag === 'function') {
+        var params = {
+          form_name: 'wizard_plumber_tbilisi',
+          form_location: 'Пошаговая заявка — Сантехник',
+          user_type: 'client',
+          contact_method: 'form',
+          value: 3,
+          currency: 'USD'
+        };
+        gtag('event', 'generate_lead_client', params);
+        gtag('event', 'lead_form', params);
+      }
+      showSuccess(info, localPreview);
+    })
       .catch(function () { sending = false; nextBtn.disabled = false; nextLabel.textContent = 'Отправить заявку'; setError('Не получилось отправить заявку. Проверьте соединение и попробуйте ещё раз — данные остались заполненными.'); });
   }
   backBtn.addEventListener('click', function () { if (sending) return; if (step > 1) showStep(step - 1, true); });

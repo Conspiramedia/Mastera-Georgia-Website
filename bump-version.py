@@ -49,7 +49,7 @@ ASSETS = ("script.js", "style.css", "service.css",
           # бы, и после деплоя вернувшийся посетитель получал бы свежий
           # HTML нового макета со старым CSS из кэша — страница приехала
           # бы без оформления.
-          "redesign.css", "redesign.js", "order.css", "order.js",
+          "redesign.css", "redesign.js", "order.css", "order.js", "order-general.js",
           # Картинки контента. Без версии браузер держит старый файл до
           # 4 часов (Cache-Control: max-age=14400) и на сервер не ходит
           # вовсе, а Service Worker отдаёт его из кэша по стратегии

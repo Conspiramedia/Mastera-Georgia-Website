@@ -125,3 +125,6 @@ body.order-page{margin:0;min-height:100vh;background:radial-gradient(900px 500px
 /* Dedicated wizard: keep the landing contact capsule from covering the form. */
 body.order-page .contact-bar{display:none!important}
 body.order-page.has-contact-bar{padding-bottom:0!important}
+@media (min-width:700px){
+ .order-general .choice-list--services{grid-template-columns:1fr 1fr}
+}

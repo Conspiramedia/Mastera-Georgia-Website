@@ -232,7 +232,7 @@ const i18n = {
 // Нужна, чтобы проверить, какой файл реально исполняется у посетителя:
 // в консоли `MASTERA_VERSION` отвечает сразу, без сверки размеров и дат.
 // Поднимается скриптом bump-version.py вместе с остальными местами.
-const MASTERA_VERSION = '494';
+const MASTERA_VERSION = '495';
 window.MASTERA_VERSION = MASTERA_VERSION;
 
 // Личный чат владельца сервиса: сюда ведут кнопки «Написать в Telegram»
@@ -1611,8 +1611,12 @@ async function sendLeadToBot(formData, idempotencyKey) {
     const get = (k) => (formData.get(k) || '').toString().trim();
 
     const phone    = normalizeGeorgianPhone(get('phone'));
-    const telegram = get('telegram');
-    const whatsapp = normalizeWhatsappPhone(get('whatsapp'));
+    const telegramRaw = get('telegram');
+    const whatsappRaw = get('whatsapp');
+    // Отправляем оба корректно заполненных контакта. Недописанный скрытый
+    // черновик (например, оставшийся после переключения канала) не шлём.
+    const telegram = TELEGRAM_PATTERN.test(telegramRaw) ? telegramRaw : '';
+    const whatsapp = isValidWhatsAppContact(whatsappRaw) ? normalizeWhatsappPhone(whatsappRaw) : '';
     const name     = get('name');
 
     // Подпись к номеру нужна наравне с Telegram и WhatsApp: в карточке
@@ -1999,6 +2003,7 @@ function initClientLeadFormLayout() {
     const phoneInput = q('input[name="phone"]');
     const telegramInput = q('input[name="telegram"]');
     const whatsappInput = q('input[name="whatsapp"]');
+    const telegramPatternAttr = telegramInput ? telegramInput.getAttribute('pattern') : null;
     const districtSelect = q('select[name="district"]');
     const serviceSelect = q('select[name="service"]');
     const messageInput = q('textarea[name="message"]');
@@ -2131,6 +2136,12 @@ function initClientLeadFormLayout() {
         whatsappLabel.hidden = !isWhatsapp;
         telegramInput.hidden = isWhatsapp;
         telegramLabel.hidden = isWhatsapp;
+        // Скрытый черновик не должен блокировать нативную отправку выбранного
+        // канала своим HTML pattern. При возврате на Telegram вернём атрибут.
+        if (telegramInput) {
+            if (isWhatsapp) telegramInput.removeAttribute('pattern');
+            else if (telegramPatternAttr) telegramInput.setAttribute('pattern', telegramPatternAttr);
+        }
         // Черновики обоих мессенджеров сохраняем: вернувшись к каналу,
         // пользователь видит уже введённый номер/ник, а не пустое поле.
         if (isWhatsapp && !whatsappInput.value.trim()) whatsappInput.value = '+';
@@ -2770,6 +2781,10 @@ function validateLeadForm(e) {
 
     const telegramValue = telegramInput ? telegramInput.value.trim() : '';
     const whatsappValue = whatsappInput ? whatsappInput.value.trim() : '';
+    const channelInput = form.querySelector('input[name="contact_channel"]:checked');
+    const activeChannel = channelInput ? channelInput.value : '';
+    const activeWhatsappValue = (!activeChannel || activeChannel === 'whatsapp') ? whatsappValue : '';
+    const activeTelegramValue = (!activeChannel || activeChannel === 'telegram') ? telegramValue : '';
 
     // Имя буквами: цифры в этом поле — либо опечатка, либо спам-бот.
     if (!validateName(nameInput)) return false;
@@ -2783,18 +2798,18 @@ function validateLeadForm(e) {
     // упирались в отказ и уходили писать руками. Поэтому вместо системного
     // alert(), похожего на поломку сайта, показываем модальное окно, которое
     // объясняет, зачем нужен мессенджер, и подсвечиваем оба поля.
-    if (!telegramValue && !whatsappValue) {
+    if (!activeTelegramValue && !activeWhatsappValue) {
         showContactRequiredModal(telegramInput, whatsappInput);
         return false;
     }
 
     if (!validatePhone(phoneInput)) return false;
-    if (whatsappValue && !isValidWhatsAppContact(whatsappValue)) {
+    if (activeWhatsappValue && !isValidWhatsAppContact(activeWhatsappValue)) {
         rejectWith('heroContactInvalid', 'lead_form');
         whatsappInput.focus();
         return false;
     }
-    if (telegramValue && !validateTelegram(telegramInput)) return false;
+    if (activeTelegramValue && !validateTelegram(telegramInput)) return false;
 
     // Район «Другой» обязан быть уточнён: иначе мастер получает заявку без географии
     // и не может решить, ехать ли. Проверяем здесь, а не только через required —

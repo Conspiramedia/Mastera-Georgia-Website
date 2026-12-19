@@ -63,6 +63,15 @@
   function telegramName(raw) {
     return raw.replace(/^https?:\/\/(t\.me|telegram\.me)\//i, '').replace(/^@+/, '');
   }
+  function validWhatsApp(raw) {
+    raw = (raw || '').trim();
+    if (!raw || !/^\+?[0-9\s().-]+$/.test(raw)) return false;
+    var digits = normalizedPhone(raw).replace(/\D/g, '');
+    return digits.length >= 10 && digits.length <= 15;
+  }
+  function validTelegram(raw) {
+    return /^[A-Za-z0-9_]{5,32}$/.test(telegramName((raw || '').trim()));
+  }
   function setError(message, field) {
     errBox.textContent = message || '';
     errBox.hidden = !message;
@@ -131,12 +140,9 @@
       var channel = chosen('channel').value;
       var raw = contactInput.value.trim();
       if (channel === 'whatsapp') {
-        var normalized = normalizedPhone(raw);
-        var normalizedDigits = normalized.replace(/\D/g, '');
-        if (!raw || !/^\+?[0-9\s().-]+$/.test(raw) || normalizedDigits.length < 10 || normalizedDigits.length > 15) return setError('Укажите номер WhatsApp с кодом любой страны или 9 цифр местного номера — например, +995 555 123 456 или +49 151 23456789.', contactInput);
+        if (!validWhatsApp(raw)) return setError('Укажите номер WhatsApp с кодом любой страны или 9 цифр местного номера — например, +995 555 123 456 или +49 151 23456789.', contactInput);
       } else {
-        var tg = telegramName(raw);
-        if (!/^[A-Za-z0-9_]{5,32}$/.test(tg)) return setError('Укажите Telegram-имя латиницей: например, @anna_tbilisi.', contactInput);
+        if (!validTelegram(raw)) return setError('Укажите Telegram-имя латиницей: например, @anna_tbilisi.', contactInput);
       }
       if (!document.getElementById('consent').checked) return setError('Нужно согласие на обработку персональных данных — без него мы не сможем принять заявку.', document.getElementById('consent'));
     }
@@ -199,7 +205,6 @@
     var districtOther = districtValue === 'Другой' ? districtOtherInput.value.trim().slice(0, 64) : '';
     var description = 'Услуга: ' + service + '\nКогда: ' + labels[timing];
     if (notes) description += '\nКомментарий: ' + notes;
-    var contact = '';
     var payload = {
       city: formCity, name: document.getElementById('clientName').value.trim(), phone: '',
       district: districtValue, subdistrict: districtOther || 'Не указан',
@@ -209,12 +214,18 @@
       idempotency_key: 'wizard-' + Date.now() + '-' + Math.random().toString(36).slice(2, 10),
       source: typeof getVisitSource === 'function' ? getVisitSource() : 'direct'
     };
-    if (channel === 'whatsapp') {
-      var phone = normalizedPhone(raw); payload.phone = phone; contact = '🟢 WhatsApp: ' + phone;
-    } else {
-      contact = '✈️ Telegram: @' + telegramName(raw);
-    }
-    payload.contact = contact;
+    // Второй черновик не теряется: если оба контакта заполнены корректно,
+    // отправляем оба. Недописанный скрытый черновик игнорируем.
+    var waDraft = (channel === 'whatsapp' ? raw : contactDrafts.whatsapp || '').trim();
+    var tgDraft = (channel === 'telegram' ? raw : contactDrafts.telegram || '').trim();
+    var waPhone = validWhatsApp(waDraft) ? normalizedPhone(waDraft) : '';
+    var tgName = validTelegram(tgDraft) ? telegramName(tgDraft) : '';
+    var contactLines = [];
+    var summaryLines = [];
+    if (tgName) { contactLines.push('✈️ Telegram: @' + tgName); summaryLines.push('Telegram: @' + tgName); }
+    if (waPhone) { contactLines.push('🟢 WhatsApp: ' + waPhone); summaryLines.push('WhatsApp: ' + waPhone); }
+    payload.phone = waPhone;
+    payload.contact = contactLines.join('\n');
     try {
       var ad = typeof getAdClickPayload === 'function' ? getAdClickPayload() : null;
       if (ad) { for (var key in ad) payload[key] = ad[key]; }
@@ -223,7 +234,7 @@
         if (clientId) payload.client_id = clientId;
       }
     } catch (e) { /* Рекламные метки не должны мешать отправке заявки. */ }
-    return { payload: payload, problem: service, timing: labels[timing], channel: labels[channel], contact: raw, notes: notes, urgent: isUrgent, photoCount: wizardPhotos.length };
+    return { payload: payload, problem: service, timing: labels[timing], channel: labels[channel], contact: raw, contactSummary: summaryLines.join('\n'), notes: notes, urgent: isUrgent, photoCount: wizardPhotos.length };
   }
   function sendToBot(payload) {
     if (localPreview) return new Promise(function (resolve) { window.setTimeout(function () { resolve({ ok: true, order_id: 'local-preview' }); }, 650); });
@@ -242,7 +253,7 @@
     if (info.notes) addSummary('Комментарий', info.notes);
     if (info.urgent) addSummary('Срочность', 'Срочный заказ');
     if (info.photoCount) addSummary('Фото', String(info.photoCount));
-    addSummary('Связь', info.channel + ': ' + info.contact);
+    addSummary('Связь', info.contactSummary || (info.channel + ': ' + info.contact));
     document.getElementById('successLocal').hidden = !isLocal;
     var h = success.querySelector('h2');
     success.querySelector('h2').textContent = isLocal ? 'Проверка завершена' : 'Спасибо, заявка принята';

@@ -250,7 +250,7 @@ const i18n = {
 // Нужна, чтобы проверить, какой файл реально исполняется у посетителя:
 // в консоли `MASTERA_VERSION` отвечает сразу, без сверки размеров и дат.
 // Поднимается скриптом bump-version.py вместе с остальными местами.
-const MASTERA_VERSION = '526';
+const MASTERA_VERSION = '527';
 window.MASTERA_VERSION = MASTERA_VERSION;
 
 // Личный чат владельца сервиса: сюда ведут кнопки «Написать в Telegram»
@@ -1595,6 +1595,41 @@ function generateSiteIdempotencyKey(prefix) {
     return prefix + '_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2);
 }
 
+// Дубли могут прийти из двух разных форм одной страницы: быстрой в первом
+// экране и основной в модальном окне. У них разные idempotency_key, поэтому
+// общий на страницу guard не даёт отправить тот же WhatsApp повторно.
+// Pending снимается только при ошибке; после успеха номер держится 3 минуты.
+const LEAD_SUBMISSION_GUARD_WINDOW_MS = 3 * 60 * 1000;
+const leadSubmissionGuard = new Map();
+
+function leadSubmissionGuardKey(value) {
+    const raw = String(value || '').trim();
+    return raw && isValidWhatsAppContact(raw) ? normalizeWhatsappPhone(raw) : '';
+}
+
+function claimLeadSubmission(key) {
+    if (!key) return true;
+    const now = Date.now();
+    for (const [savedKey, state] of leadSubmissionGuard) {
+        if (!state.pending && now - state.at >= LEAD_SUBMISSION_GUARD_WINDOW_MS) {
+            leadSubmissionGuard.delete(savedKey);
+        }
+    }
+    if (leadSubmissionGuard.has(key)) return false;
+    leadSubmissionGuard.set(key, { pending: true, at: now });
+    return true;
+}
+
+function confirmLeadSubmission(key) {
+    if (!key) return;
+    leadSubmissionGuard.set(key, { pending: false, at: Date.now() });
+}
+
+function releaseLeadSubmission(key) {
+    const state = leadSubmissionGuard.get(key);
+    if (state && state.pending) leadSubmissionGuard.delete(key);
+}
+
 async function postBotJson(url, payload, timeoutMs = 12000) {
     const controller = typeof AbortController === 'function' ? new AbortController() : null;
     const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
@@ -2458,6 +2493,18 @@ function initClientLeadFormTracking() {
         if (isSubmitting) return;
         if (!validateLeadForm(e)) return;
 
+        const formData = new FormData(leadForm);
+        const activeChannelInput = leadForm.querySelector('input[name="contact_channel"]:checked');
+        const guardKey = (!activeChannelInput || activeChannelInput.value === 'whatsapp')
+            ? leadSubmissionGuardKey(formData.get('whatsapp'))
+            : '';
+        if (!claimLeadSubmission(guardKey)) {
+            // Тот же WhatsApp уже отправлен (или отправляется) из другой формы.
+            // Не шлём ни боту, ни на почту, ни новую конверсию.
+            openThankYou('lead');
+            return;
+        }
+
         isSubmitting = true;
         // 🕐 Показываем, что заявка уходит. Отправка занимает до 10 секунд,
         // когда приложены фото (тело до ~1.6 МБ с мобильного интернета), и
@@ -2472,7 +2519,6 @@ function initClientLeadFormTracking() {
             submitBtn.textContent = t('submitSending');
         }
 
-        const formData = new FormData(leadForm);
         const transactionId = 'client_' + Date.now();
         if (!pendingIdempotencyKey) {
             pendingIdempotencyKey = generateSiteIdempotencyKey('client');
@@ -2499,6 +2545,7 @@ function initClientLeadFormTracking() {
             // Telegram Bot — операционный канал. Успех формы показываем только
             // после подтверждённого принятия заявки ботом.
             await sendLeadToBot(formData, pendingIdempotencyKey);
+            confirmLeadSubmission(guardKey);
 
             if (typeof gtag === 'function') {
                 // Один подтверждённый ботом сабмит = одно событие lead_form.
@@ -2525,6 +2572,7 @@ function initClientLeadFormTracking() {
             if (initClientPhotoUpload._reset) initClientPhotoUpload._reset(); // чистим превью фото
 
         } catch (error) {
+            releaseLeadSubmission(guardKey);
             console.error(error);
             // Сигнал в канал мониторинга: botError — бот отказал (заявка
             // на почте есть), без него — сеть или сервер, клиент потерян.
@@ -2719,6 +2767,13 @@ function initHeroQuickForm() {
 
         const whatsapp = normalizeWhatsappPhone(raw);
 
+        const guardKey = leadSubmissionGuardKey(raw);
+        if (!claimLeadSubmission(guardKey)) {
+            // Клиент уже отправил этот WhatsApp из другой формы страницы.
+            openThankYou('hero');
+            return;
+        }
+
         isSubmitting = true;
         const btn = form.querySelector('button[type="submit"]');
         const btnLabel = btn ? btn.innerHTML : null;
@@ -2809,6 +2864,7 @@ function initHeroQuickForm() {
                 ...(getAdClickPayload() || {}),
                 client_id:   getGaClientId()
             });
+            confirmLeadSubmission(guardKey);
 
             if (typeof gtag === 'function') {
                 // Один подтверждённый ботом сабмит = одно событие. Своё имя
@@ -2831,6 +2887,7 @@ function initHeroQuickForm() {
             idempotencyKey = null;
 
         } catch (error) {
+            releaseLeadSubmission(guardKey);
             console.error('Быстрая заявка:', error);
             // Сигнал в канал мониторинга: botError — бот отказал (заявка
             // на почте есть), без него — сеть или сервер, клиент потерян.

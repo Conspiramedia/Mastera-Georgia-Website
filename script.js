@@ -232,7 +232,7 @@ const i18n = {
 // Нужна, чтобы проверить, какой файл реально исполняется у посетителя:
 // в консоли `MASTERA_VERSION` отвечает сразу, без сверки размеров и дат.
 // Поднимается скриптом bump-version.py вместе с остальными местами.
-const MASTERA_VERSION = '498';
+const MASTERA_VERSION = '499';
 window.MASTERA_VERSION = MASTERA_VERSION;
 
 // Личный чат владельца сервиса: сюда ведут кнопки «Написать в Telegram»
@@ -2278,10 +2278,9 @@ function initClientLeadFormTracking() {
             await sendLeadToBot(formData, pendingIdempotencyKey);
 
             if (typeof gtag === 'function') {
-                // Два события на одно действие — см. комментарий к sendLead()
-                // в блоке отслеживания кликов: общее копит историю, детальное
-                // уходит в Google Ads отдельной конверсией. Здесь вызовы
-                // выписаны прямо: sendLead живёт в другой области видимости.
+                // Один подтверждённый ботом сабмит = одно событие lead_form.
+                // Общий generate_lead_client здесь больше не отправляем: он
+                // дублировал эту же заявку и завышал число конверсий.
                 // value: 3 — заполненная форма ближе к сделке, чем клик:
                 // человек оставил задачу и контакт, заявка уже в боте.
                 var leadParams = {
@@ -2292,7 +2291,6 @@ function initClientLeadFormTracking() {
                     value: 3,
                     currency: 'USD'
                 };
-                gtag('event', 'generate_lead_client', leadParams);
                 gtag('event', 'lead_form', leadParams);
             }
 
@@ -2590,9 +2588,9 @@ function initHeroQuickForm() {
             });
 
             if (typeof gtag === 'function') {
-                // Своё событие, отдельно от основной формы: здесь клиент
-                // оставил только номер WhatsApp, задачу не описал — для Ads
-                // это другой по качеству лид, и смешивать их нельзя.
+                // Один подтверждённый ботом сабмит = одно событие. Своё имя
+                // отделяет быструю форму от основной; общий generate_lead_client
+                // здесь не дублируем, иначе один лид считался бы дважды.
                 var heroParams = {
                     form_name: 'hero_quick_form',
                     form_location: 'Быстрая заявка, первый экран',
@@ -2601,7 +2599,6 @@ function initHeroQuickForm() {
                     value: 3,
                     currency: 'USD'
                 };
-                gtag('event', 'generate_lead_client', heroParams);
                 gtag('event', 'lead_form_hero', heroParams);
             }
 
@@ -3661,25 +3658,13 @@ if (document.readyState === 'complete') {
         return /\/masters(?:\/|$)/i.test(location.pathname);
     }
 
-    // Клиентская заявка шлётся ДВУМЯ событиями сразу, и это не дубль:
-    //   generate_lead_client — общее, по нему считают все заявки вместе
-    //                          и сравнивают с историей (копится с запуска);
-    //   detailName           — своё на каждый канал (lead_phone, lead_whatsapp,
-    //                          lead_telegram, lead_form…), и именно его
-    //                          импортируют в Google Ads отдельной конверсией.
-    // Иначе телефон, WhatsApp и Telegram различались бы только параметром
-    // form_name, а Ads умеет брать из GA4 событие целиком, не его часть:
-    // три действия слились бы в одну конверсию. Разводить их условиями
-    // внутри GA4 тоже можно, но та настройка живёт в вебе, не видна в коде
-    // и теряется при любой правке счётчика.
+    // Один клик по контакту = одно детальное событие своего канала
+    // (lead_phone / lead_whatsapp / lead_telegram). Общий generate_lead_client
+    // здесь не отправляем: раньше он дублировал действие и завышал число
+    // ключевых событий/конверсий. Сводку по каналам можно получить в GA4
+    // фильтром по этим трём именам событий.
     function sendLead(detailName, params) {
-        send('generate_lead_client', params);
-
-        // Копия, иначе send() дописал бы контекст страницы в тот же объект
-        // повторно, а общее и детальное событие ушли бы с общими ссылками.
-        var detail = {};
-        for (var k in params) detail[k] = params[k];
-        send(detailName, detail);
+        send(detailName, params);
     }
 
     document.addEventListener('click', function (e) {
@@ -3687,6 +3672,9 @@ if (document.readyState === 'complete') {
         if (!link) return;
 
         var href = link.getAttribute('href') || '';
+        // Клик из окна ухода ловит этот же delegated-обработчик. Его
+        // собственный обработчик больше не шлёт gtag, а лишь закрывает окно.
+        var isExitOffer = !!(link.closest && link.closest('.exit-offer'));
 
         // --- Телефон -----------------------------------------------------
         if (href.indexOf('tel:') === 0) {
@@ -3739,10 +3727,10 @@ if (document.readyState === 'complete') {
             // остаётся, человек напишет и позже.
             sendLead('lead_whatsapp', {
                 form_name: 'whatsapp_click',
-                form_location: link.className || 'whatsapp_link',
+                form_location: isExitOffer ? 'Окно при уходе' : (link.className || 'whatsapp_link'),
                 user_type: 'client',
                 contact_method: 'whatsapp',
-                value: 2,
+                value: isExitOffer ? 3 : 2,
                 currency: 'USD'
             });
             return;
@@ -3778,10 +3766,10 @@ if (document.readyState === 'complete') {
                 // value: 2 — как у WhatsApp: мессенджер, диалог не теряется.
                 sendLead('lead_telegram', {
                     form_name: 'telegram_click',
-                    form_location: link.className || 'telegram_bot_link',
+                    form_location: isExitOffer ? 'Окно при уходе' : (link.className || 'telegram_bot_link'),
                     user_type: 'client',
                     contact_method: 'telegram',
-                    value: 2,
+                    value: isExitOffer ? 3 : 2,
                     currency: 'USD'
                 });
             }
@@ -3945,24 +3933,11 @@ function initExitOffer() {
         if (e.key === 'Escape' && box.classList.contains('is-open')) close();
     });
 
-    // Клик по кнопке — это конверсия: засчитываем тем же событием, что и
-    // кнопки на странице, но с отдельным form_location, чтобы в отчётах
-    // было видно вклад именно окна.
+    // Клик по кнопке уже считает общий delegated-обработчик выше: теперь
+    // одно действие = одно детальное событие. Здесь его не дублируем,
+    // только закрываем окно после перехода по ссылке.
     box.querySelectorAll('[data-exit-offer]').forEach((a) => {
-        a.addEventListener('click', () => {
-            if (typeof gtag !== 'function') return;
-            const via = a.getAttribute('data-exit-offer');
-            const params = {
-                form_location: 'Окно при уходе',
-                user_type: 'client',
-                contact_method: via,
-                value: 3,
-                currency: 'USD'
-            };
-            gtag('event', 'generate_lead_client', params);
-            gtag('event', via === 'whatsapp' ? 'lead_whatsapp' : 'lead_telegram', params);
-            close();
-        });
+        a.addEventListener('click', close);
     });
 
     // Заявку уже оставили — больше не предлагаем.

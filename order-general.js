@@ -341,7 +341,6 @@
           value: 3,
           currency: 'USD'
         };
-        gtag('event', 'generate_lead_client', params);
         gtag('event', 'lead_form', params);
       }
       showSuccess(info, localPreview);

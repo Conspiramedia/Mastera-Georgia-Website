@@ -47,12 +47,10 @@ const i18n = {
         leadWhatsappPlaceholder: 'Например: +995 555 123 456',
         leadWhatsappRecognized: 'Номер WhatsApp: ',
         leadWhatsappLeft: 'Осталось {n} {word}. Для Грузии нужно 9: например, 555 123 456.',
-        leadWhatsappLeftIntl: 'Осталось {n} {word}. Для иностранного номера нужно не меньше 10 цифр с кодом страны: например, +7 916 123 45 67.',
+        leadWhatsappLeftIntl: 'Осталось {n} {word}. Для иностранного номера нужно не меньше 9 цифр с кодом страны: например, +7 916 123 45 67.',
         leadWhatsappLeft995: 'Осталось {n} {word} после +995. Например: 555 123 456.',
         leadWhatsappRepeated: 'Похоже, это не настоящий номер. Укажите настоящий номер WhatsApp, например 555 123 456.',
         leadWhatsappRepeatedIntl: 'Похоже, это не настоящий номер. Укажите номер с кодом страны, например +7 916 123 45 67.',
-        leadWhatsappOperator: 'Проверьте номер: код грузинского оператора не распознан. Например, 555 123 456.',
-        leadWhatsappAddPlus: 'Для номера другой страны добавьте код страны через +. Например, +7 916 123 45 67.',
         leadWhatsappCountryCode: 'Проверьте код страны после +. Например, +7 916 123 45 67.',
         leadChooseService:   'Какая задача?',
         leadDetailsSummary:  'Добавить детали (необязательно)',
@@ -145,12 +143,10 @@ const i18n = {
         leadWhatsappPlaceholder: 'მაგალითად: +995 555 123 456',
         leadWhatsappRecognized: 'WhatsApp-ის ნომერი: ',
         leadWhatsappLeft: 'დარჩა {n} {word}. საქართველოსთვის საჭიროა 9 ციფრი: მაგალითად, 555 123 456.',
-        leadWhatsappLeftIntl: 'დარჩა {n} {word}. უცხო ქვეყნის ნომრისთვის საჭიროა მინიმუმ 10 ციფრი ქვეყნის კოდთან ერთად: მაგალითად, +7 916 123 45 67.',
+        leadWhatsappLeftIntl: 'დარჩა {n} {word}. უცხო ქვეყნის ნომრისთვის საჭიროა მინიმუმ 9 ციფრი ქვეყნის კოდთან ერთად: მაგალითად, +7 916 123 45 67.',
         leadWhatsappLeft995: '+995-ის შემდეგ დარჩა {n} {word}. მაგალითად: 555 123 456.',
         leadWhatsappRepeated: 'ეს არ ჰგავს ნამდვილ ნომერს. შეიყვანეთ ნამდვილი WhatsApp-ის ნომერი, მაგალითად 555 123 456.',
         leadWhatsappRepeatedIntl: 'ეს არ ჰგავს ნამდვილ ნომერს. მიუთითეთ ნომერი ქვეყნის კოდით, მაგალითად +7 916 123 45 67.',
-        leadWhatsappOperator: 'შეამოწმეთ ნომერი: ქართული ოპერატორის კოდი ვერ ამოვიცანით. მაგალითად, 555 123 456.',
-        leadWhatsappAddPlus: 'სხვა ქვეყნის ნომრისთვის დაამატეთ ქვეყნის კოდი +-ით. მაგალითად, +7 916 123 45 67.',
         leadWhatsappCountryCode: 'შეამოწმეთ ქვეყნის კოდი +-ის შემდეგ. მაგალითად, +7 916 123 45 67.',
         leadChooseService:   'რა გჭირდებათ?',
         leadDetailsSummary:  'დაამატეთ დეტალები ან ფოტო (სურვილისამებრ)',
@@ -213,12 +209,10 @@ const i18n = {
         leadWhatsappPlaceholder: 'Example: +995 555 123 456',
         leadWhatsappRecognized: 'WhatsApp number: ',
         leadWhatsappLeft: '{n} {word} left. Georgia needs 9 digits: for example, 555 123 456.',
-        leadWhatsappLeftIntl: '{n} {word} left. A foreign number needs at least 10 digits including the country code: for example, +7 916 123 45 67.',
+        leadWhatsappLeftIntl: '{n} {word} left. A foreign number needs at least 9 digits including the country code: for example, +7 916 123 45 67.',
         leadWhatsappLeft995: '{n} {word} left after +995. For example: 555 123 456.',
         leadWhatsappRepeated: 'This doesn’t look like a real number. Enter a real WhatsApp number, for example 555 123 456.',
         leadWhatsappRepeatedIntl: 'This doesn’t look like a real number. Enter a number with its country code, for example +7 916 123 45 67.',
-        leadWhatsappOperator: 'Check the number: this Georgian operator code isn’t recognised. For example, 555 123 456.',
-        leadWhatsappAddPlus: 'For another country, add the country code starting with +. For example, +7 916 123 45 67.',
         leadWhatsappCountryCode: 'Check the country code after +. For example, +7 916 123 45 67.',
         leadChooseService:   'What do you need?',
         leadDetailsSummary:  'Add details or a photo (optional)',
@@ -256,7 +250,7 @@ const i18n = {
 // Нужна, чтобы проверить, какой файл реально исполняется у посетителя:
 // в консоли `MASTERA_VERSION` отвечает сразу, без сверки размеров и дат.
 // Поднимается скриптом bump-version.py вместе с остальными местами.
-const MASTERA_VERSION = '525';
+const MASTERA_VERSION = '526';
 window.MASTERA_VERSION = MASTERA_VERSION;
 
 // Личный чат владельца сервиса: сюда ведут кнопки «Написать в Telegram»
@@ -635,22 +629,51 @@ function formatGeorgianPhone(raw) {
 // переехал в Грузию, а мессенджер остался на домашнем номере. Поэтому здесь
 // никакого «+995» не навязываем: оставляем ведущий «+» (если был) и цифры.
 //
-// Зеркало normalize_whatsapp в боте (validators.py): 10–15 цифр по E.164.
-// Местный грузинский номер из 9 цифр (в том числе после уже подставленного «+»)
-// получает код +995. Международный набор с «00» превращаем в «+».
+// Упрощённая схема сайта (v526): локальный 9-значный → +995, 0 + 9 → +995,
+// остальное — международный + с кодом страны. Явный «+» при 9 цифрах не
+// считаем грузинским локальным: его оставляем как международный номер.
+// «00» превращаем в «+». Валидацию длины и одинаковых цифр делает
+// whatsappValidationIssue ниже.
 function normalizeWhatsappPhone(value) {
-    let digits = (value || '').replace(/\D/g, '');
+    const raw = String(value || '').trim();
+    const explicitPlus = raw.startsWith('+');
+    let digits = raw.replace(/\D/g, '');
     if (!digits) return '';
     if (digits.indexOf('00') === 0) digits = digits.slice(2);
-    if (digits.length === PHONE_SUBSCRIBER_DIGITS) return '+995' + digits;
-    if (digits.length === PHONE_SUBSCRIBER_DIGITS + 1 && digits.charAt(0) === '0') return '+995' + digits.slice(1);
+    if (!explicitPlus && digits.length === PHONE_SUBSCRIBER_DIGITS) return '+995' + digits;
+    if (!explicitPlus && digits.length === PHONE_SUBSCRIBER_DIGITS + 1 && digits.charAt(0) === '0') return '+995' + digits.slice(1);
     return '+' + digits.substring(0, 15);
 }
 
-// Причина отказа WhatsApp — одна функция для проверки и для текста под
-// полем. Местный: 9 цифр с кодом мобильного оператора. Иностранный: только
-// явный + / 00, 10–15 цифр, начинается не с нуля. Одинаковые цифры —
-// очевидная заглушка и для Грузии, и для иностранного номера.
+// Значение поля WhatsApp «как увидит клиент»: цифры и максимум один плюс.
+// Местный 9-значный и 0 + 9 остаются без плюса в поле (итог +995 показывает
+// синяя строка). Иностранный набор 10–15 цифр получает видимый «+» сразу
+// при вводе; «00» превращается в «+» после появления первых цифр кода.
+function formatWhatsAppFieldValue(value) {
+    const raw = String(value || '');
+    const digits = raw.replace(/\D/g, '').substring(0, 15);
+    if (!digits) return '';
+    if (raw.trimStart().startsWith('+')) return '+' + digits;
+    if (digits.indexOf('00') === 0 && digits.length > 2 && digits.charAt(2) !== '0') {
+        return '+' + digits.slice(2);
+    }
+    if (digits.charAt(0) !== '0' && digits.length >= 10) return '+' + digits;
+    return digits;
+}
+
+// Telegram-ник: первый буквенный символ сразу получает ведущий «@», как в
+// самом Telegram. Чисто цифровой ввод не трогаем — это запасной телефон.
+function formatTelegramFieldValue(value) {
+    const raw = String(value || '').trimStart();
+    if (!raw || /^\d+$/.test(raw)) return raw;
+    if (!raw.startsWith('@') && !/[A-Za-z_]/.test(raw)) return raw;
+    const username = raw.replace(/@/g, '');
+    return username ? '@' + username : '@';
+}
+
+// Упрощённая проверка сайта: не принимаем слишком короткий номер и номер из
+// одних одинаковых цифр. Коды операторов и план нумерации стран не проверяем.
+// Максимум 15 цифр уже ограничивает обработчик ввода.
 function whatsappIsRepeated(digits) {
     return /^(\d)\1+$/.test(digits);
 }
@@ -666,43 +689,39 @@ function whatsappValidationIssue(value) {
     if (digits.indexOf('00') === 0) digits = digits.slice(2);
     if (!digits) return 'incomplete_intl';
 
-    // Грузинский местный ввод: только реальные коды мобильных операторов.
-    if (!international && digits.length === PHONE_SUBSCRIBER_DIGITS) {
-        if (whatsappIsRepeated(digits)) return 'repeated';
-        if (!VALID_OPERATOR_CODES.includes(digits.slice(0, 2))) return 'operator';
-        return '';
-    }
-    if (!international && digits.length === PHONE_SUBSCRIBER_DIGITS + 1
-            && digits.charAt(0) === '0') {
-        const subscriber = digits.slice(1);
-        if (whatsappIsRepeated(subscriber)) return 'repeated';
-        if (!VALID_OPERATOR_CODES.includes(subscriber.slice(0, 2))) return 'operator';
-        return '';
-    }
-
-    // Грузинский с кодом страны (в том числе без плюса, привычные 995…).
+    // +995 — единственный код страны, который узнаём отдельно: для него
+    // по-прежнему нужны 9 цифр абонента после кода (всего 12).
     if (digits.startsWith('995') && (international || digits.length >= 10)) {
-        if (digits.length !== 12) {
-            return digits.length < 12 ? 'incomplete_995' : 'invalid';
-        }
+        if (digits.length < 12) return 'incomplete_995';
+        if (digits.length !== 12) return 'invalid';
         const subscriber = digits.slice(3);
         if (whatsappIsRepeated(subscriber)) return 'repeated';
-        if (!VALID_OPERATOR_CODES.includes(subscriber.slice(0, 2))) return 'operator';
         return '';
     }
 
     if (international) {
-        if (digits.length < 10) return 'incomplete_intl';
+        if (digits.length < 9) return 'incomplete_intl';
         if (digits.length > 15) return 'invalid';
         if (digits.charAt(0) === '0') return 'country_code';
         if (whatsappIsRepeated(digits)) return 'repeated';
         return '';
     }
 
+    // 0 + 9 цифр — привычный местный набор через ноль. Одного нуля и
+    // восьми цифр ещё недостаточно: говорим «Осталась 1 цифра».
+    if (digits.charAt(0) === '0') {
+        if (digits.length < 10) return 'incomplete_local';
+        if (digits.length === 10) {
+            if (whatsappIsRepeated(digits.slice(1))) return 'repeated';
+            return '';
+        }
+        return 'invalid';
+    }
     if (digits.length < 9) return 'incomplete_local';
-    // Набрано 10–15 цифр без +: страну угадывать нельзя. Просим код явно.
-    if (digits.length >= 10 && digits.length <= 15) return 'add_plus';
-    return 'invalid';
+    if (digits.length > 15) return 'invalid';
+    if (whatsappIsRepeated(digits)) return 'repeated';
+    // 9 цифр — местный; 10–15 — иностранный с кодом, плюс подставит поле.
+    return '';
 }
 
 function isValidWhatsAppContact(value) {
@@ -810,9 +829,8 @@ function initPhoneFormatting() {
     // страны. Раньше здесь стоял formatGeorgianPhone(), и британский
     // «+44 7700 900123» превращался в «+995 447 700 900» — чужой несуществующий
     // номер, по которому с мастером было не связаться.
-    // Чистим только мусорные символы. Поле стартует пустым с примером в
-    // placeholder. «+» человек вводит сам, если хочет международный формат;
-    // без плюса местный номер тоже принимается и нормализуется при отправке.
+    // Чистим мусорные символы. Местный номер остаётся без плюса, а
+    // иностранный получает видимый «+» сам — до нажатия «Отправить».
     whatsappInputs.forEach(input => {
         const MAX_DIGITS = 15;
 
@@ -820,13 +838,34 @@ function initPhoneFormatting() {
             const el = e.target;
             const raw = el.value;
             const caret = el.selectionStart == null ? raw.length : el.selectionStart;
-            const prefix = raw.trimStart().startsWith('+') ? '+' : '';
             const digitsBefore = raw.slice(0, caret).replace(/\D/g, '').length;
-            const digits = raw.replace(/\D/g, '').substring(0, MAX_DIGITS);
+            const formatted = formatWhatsAppFieldValue(raw);
+            const digits = formatted.replace(/\D/g, '').substring(0, MAX_DIGITS);
+            const prefix = formatted.startsWith('+') ? '+' : '';
             el.value = prefix + digits;
             // Возвращаем курсор после того же количества цифр, что было до
             // него: правка в середине номера не перебрасывает в конец.
             const pos = prefix.length + Math.min(digitsBefore, digits.length);
+            el.setSelectionRange(pos, pos);
+        });
+        // Страховка для автозаполнения/вставки, которые не прислали input:
+        // к моменту ухода из поля плюс всё равно уже виден в самом поле.
+        input.addEventListener('blur', (e) => {
+            const formatted = formatWhatsAppFieldValue(e.target.value);
+            if (formatted !== e.target.value) e.target.value = formatted;
+        });
+    });
+
+    document.querySelectorAll('input[name="telegram"]').forEach(input => {
+        input.addEventListener('input', (e) => {
+            const el = e.target;
+            const raw = el.value;
+            const caret = el.selectionStart == null ? raw.length : el.selectionStart;
+            const formatted = formatTelegramFieldValue(raw);
+            if (formatted === raw) return;
+            el.value = formatted;
+            const addedAt = formatted.startsWith('@') && !raw.startsWith('@') ? 1 : 0;
+            const pos = Math.max(0, Math.min(formatted.length, caret + addedAt));
             el.setSelectionRange(pos, pos);
         });
     });
@@ -2879,7 +2918,7 @@ function markContactFieldMissing(input) {
 
 // Живая строка под WhatsApp в основной форме: распознанный номер или
 // понятная причина, почему он не принят. Раньше ошибка была отдельным
-// системным alert() и не оставалась рядом с полем. Правила приёма те же.
+// системным alert() и не оставалась рядом с полем.
 function formatWhatsAppPreview(value) {
     const normalized = normalizeWhatsappPhone(value);
     const georgian = /^\+995(\d{3})(\d{3})(\d{3})$/.exec(normalized);
@@ -2919,7 +2958,7 @@ function whatsappDigitWord(n) {
 
 // Вариант D: короткая причина вместо общей лекции.
 // Местный номер: считаем 9 цифр абонента (ведущий 0 не входит).
-// Международный (+ или 00): минимум 10 цифр вместе с кодом страны.
+// Международный (+ или 00): минимум 9 цифр вместе с кодом страны.
 function whatsappValidationMessage(value) {
     const issue = whatsappValidationIssue(value);
     if (!issue) return '';
@@ -2932,11 +2971,10 @@ function whatsappValidationMessage(value) {
     if (issue === 'repeated') {
         // «000000000» тоже начинается с 00, но это не международный код:
         // для числа из одних нулей без плюса показываем местную подсказку.
-        const foreignLooking = src.startsWith('+') || !whatsappIsRepeated(rawDigits);
+        const foreignLooking = src.startsWith('+')
+            || (rawDigits.startsWith('00') && !whatsappIsRepeated(rawDigits));
         return t(foreignLooking ? 'leadWhatsappRepeatedIntl' : 'leadWhatsappRepeated');
     }
-    if (issue === 'operator') return t('leadWhatsappOperator');
-    if (issue === 'add_plus') return t('leadWhatsappAddPlus');
     if (issue === 'country_code') return t('leadWhatsappCountryCode');
 
     let key;
@@ -2945,7 +2983,7 @@ function whatsappValidationMessage(value) {
         left = Math.max(0, 12 - digits.length);
         key = 'leadWhatsappLeft995';
     } else if (issue === 'incomplete_intl') {
-        left = Math.max(0, 10 - digits.length);
+        left = Math.max(0, 9 - digits.length);
         key = 'leadWhatsappLeftIntl';
     } else if (issue === 'incomplete_local') {
         const national = digits.startsWith('0') ? digits.slice(1) : digits;

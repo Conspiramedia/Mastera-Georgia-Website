@@ -7721,12 +7721,14 @@ html[lang="ka"] .final-cta__actions .button {
 
 /* Красная рамка активного поля с пустым мессенджером. Снимается по вводу —
    см. markContactFieldMissing в script.js. */
-.form-control.is-contact-missing {
+.form-control.is-contact-missing,
+.form-control.is-whatsapp-invalid {
     border-color: #e0574a;
     background: #fff6f5;
 }
 
-.form-control.is-contact-missing:focus {
+.form-control.is-contact-missing:focus,
+.form-control.is-whatsapp-invalid:focus {
     border-color: #e0574a;
     box-shadow: 0 0 0 3px rgba(224, 87, 74, 0.16);
 }
@@ -7770,6 +7772,30 @@ html[lang="ka"] .final-cta__actions .button {
 
 .lead-form--minimal .lead-form__channels {
     margin-bottom: 0.7rem;
+}
+
+.lead-form__whatsapp-feedback {
+    min-height: 1.2rem;
+    /* В поле уже есть нижний отступ 0.35rem (5.6px). Эти 0.275rem
+       (4.4px) дают общий зазор 10px до текста предпросмотра/ошибки. */
+    margin: 0.275rem 0 0.15rem;
+    color: var(--muted);
+    font-size: 0.82rem;
+    font-weight: 600;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+}
+
+.lead-form__whatsapp-feedback[data-state="idle"] {
+    display: none;
+}
+
+.lead-form__whatsapp-feedback[data-state="ok"] {
+    color: var(--blue-700);
+}
+
+.lead-form__whatsapp-feedback[data-state="error"] {
+    color: #b42318;
 }
 
 .lead-form--minimal > .form-control {

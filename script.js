@@ -33,7 +33,7 @@ const i18n = {
         // Быстрая форма первого экрана: человек оставляет только контакт.
         heroConsent:         'Пожалуйста, подтвердите согласие на обработку данных',
         heroContactEmpty:    'Пожалуйста, укажите номер WhatsApp',
-        heroContactInvalid:  'Проверьте номер WhatsApp: нужны 9 цифр местного номера или 10–15 цифр с кодом страны.',
+        heroContactInvalid:  'Проверьте номер WhatsApp: для Грузии — 9 цифр, например 555 123 456. Для другой страны — с кодом, например +7 916 123 45 67.',
         photoLabel:          '📷 Фото проблемы (по желанию, до 3)',
         photoAdd:            'Прикрепить фото',
         photoTooMany:        'Можно прикрепить не более 3 фото',
@@ -45,6 +45,15 @@ const i18n = {
         leadGroupContact:    'Где вам удобнее общаться?',
         leadContactHint:     'Выберите WhatsApp или Telegram — мастер напишет вам в выбранный мессенджер и уточнит задачу и время выезда.',
         leadWhatsappPlaceholder: 'Например: +995 555 123 456',
+        leadWhatsappRecognized: 'Номер WhatsApp: ',
+        leadWhatsappLeft: 'Осталось {n} {word}. Для Грузии нужно 9: например, 555 123 456.',
+        leadWhatsappLeftIntl: 'Осталось {n} {word}. Для иностранного номера нужно не меньше 10 цифр с кодом страны: например, +7 916 123 45 67.',
+        leadWhatsappLeft995: 'Осталось {n} {word} после +995. Например: 555 123 456.',
+        leadWhatsappRepeated: 'Похоже, это не настоящий номер. Укажите настоящий номер WhatsApp, например 555 123 456.',
+        leadWhatsappRepeatedIntl: 'Похоже, это не настоящий номер. Укажите номер с кодом страны, например +7 916 123 45 67.',
+        leadWhatsappOperator: 'Проверьте номер: код грузинского оператора не распознан. Например, 555 123 456.',
+        leadWhatsappAddPlus: 'Для номера другой страны добавьте код страны через +. Например, +7 916 123 45 67.',
+        leadWhatsappCountryCode: 'Проверьте код страны после +. Например, +7 916 123 45 67.',
         leadChooseService:   'Какая задача?',
         leadDetailsSummary:  'Добавить детали (необязательно)',
         leadMessageOptional: 'Коротко опишите задачу (необязательно)',
@@ -122,7 +131,7 @@ const i18n = {
         masterFinishTelegram:   '✅ გაგრძელება Telegram-ში',
         heroConsent:         'გთხოვთ, დაადასტუროთ თანხმობა მონაცემთა დამუშავებაზე',
         heroContactEmpty:    'გთხოვთ, მიუთითოთ WhatsApp-ის ნომერი',
-        heroContactInvalid:  'შეამოწმეთ WhatsApp-ის ნომერი: შეიყვანეთ ადგილობრივი ნომრის 9 ციფრი ან 10–15 ციფრი ქვეყნის კოდით.',
+        heroContactInvalid:  'შეამოწმეთ WhatsApp-ის ნომერი: საქართველოსთვის — 9 ციფრი, მაგალითად 555 123 456. სხვა ქვეყნისთვის — კოდთან ერთად, მაგალითად +7 916 123 45 67.',
         photoLabel:          '📷 პრობლემის ფოტო (სურვილისამებრ, 3-მდე)',
         photoAdd:            'ფოტოს მიმაგრება',
         photoTooMany:        'შეგიძლიათ მიამაგროთ მაქსიმუმ 3 ფოტო',
@@ -134,6 +143,15 @@ const i18n = {
         leadGroupContact:    'სად მოგწეროთ?',
         leadContactHint:     'აირჩიეთ WhatsApp ან Telegram — ოსტატი მოგწერთ არჩეულ მესენჯერში, დააზუსტებს ამოცანას და ვიზიტის დროს.',
         leadWhatsappPlaceholder: 'მაგალითად: +995 555 123 456',
+        leadWhatsappRecognized: 'WhatsApp-ის ნომერი: ',
+        leadWhatsappLeft: 'დარჩა {n} {word}. საქართველოსთვის საჭიროა 9 ციფრი: მაგალითად, 555 123 456.',
+        leadWhatsappLeftIntl: 'დარჩა {n} {word}. უცხო ქვეყნის ნომრისთვის საჭიროა მინიმუმ 10 ციფრი ქვეყნის კოდთან ერთად: მაგალითად, +7 916 123 45 67.',
+        leadWhatsappLeft995: '+995-ის შემდეგ დარჩა {n} {word}. მაგალითად: 555 123 456.',
+        leadWhatsappRepeated: 'ეს არ ჰგავს ნამდვილ ნომერს. შეიყვანეთ ნამდვილი WhatsApp-ის ნომერი, მაგალითად 555 123 456.',
+        leadWhatsappRepeatedIntl: 'ეს არ ჰგავს ნამდვილ ნომერს. მიუთითეთ ნომერი ქვეყნის კოდით, მაგალითად +7 916 123 45 67.',
+        leadWhatsappOperator: 'შეამოწმეთ ნომერი: ქართული ოპერატორის კოდი ვერ ამოვიცანით. მაგალითად, 555 123 456.',
+        leadWhatsappAddPlus: 'სხვა ქვეყნის ნომრისთვის დაამატეთ ქვეყნის კოდი +-ით. მაგალითად, +7 916 123 45 67.',
+        leadWhatsappCountryCode: 'შეამოწმეთ ქვეყნის კოდი +-ის შემდეგ. მაგალითად, +7 916 123 45 67.',
         leadChooseService:   'რა გჭირდებათ?',
         leadDetailsSummary:  'დაამატეთ დეტალები ან ფოტო (სურვილისამებრ)',
         leadMessageOptional: 'მოკლედ აღწერეთ ამოცანა (სურვილისამებრ)',
@@ -181,7 +199,7 @@ const i18n = {
         masterFinishTelegram:   '✅ Continue in Telegram',
         heroConsent:         'Please confirm your consent to data processing',
         heroContactEmpty:    'Please enter your WhatsApp number',
-        heroContactInvalid:  'Check the WhatsApp number: enter 9 digits for a local number or 10–15 digits with a country code.',
+        heroContactInvalid:  'Check the WhatsApp number: for Georgia — 9 digits, e.g. 555 123 456. For another country — include the code, e.g. +7 916 123 45 67.',
         photoLabel:          '📷 Photo of the problem (optional, up to 3)',
         photoAdd:            'Attach photo',
         photoTooMany:        'You can attach up to 3 photos',
@@ -193,6 +211,15 @@ const i18n = {
         leadGroupContact:    'Where should we message you?',
         leadContactHint:     'Choose WhatsApp or Telegram — the specialist will message you in the selected messenger and confirm the task and arrival time.',
         leadWhatsappPlaceholder: 'Example: +995 555 123 456',
+        leadWhatsappRecognized: 'WhatsApp number: ',
+        leadWhatsappLeft: '{n} {word} left. Georgia needs 9 digits: for example, 555 123 456.',
+        leadWhatsappLeftIntl: '{n} {word} left. A foreign number needs at least 10 digits including the country code: for example, +7 916 123 45 67.',
+        leadWhatsappLeft995: '{n} {word} left after +995. For example: 555 123 456.',
+        leadWhatsappRepeated: 'This doesn’t look like a real number. Enter a real WhatsApp number, for example 555 123 456.',
+        leadWhatsappRepeatedIntl: 'This doesn’t look like a real number. Enter a number with its country code, for example +7 916 123 45 67.',
+        leadWhatsappOperator: 'Check the number: this Georgian operator code isn’t recognised. For example, 555 123 456.',
+        leadWhatsappAddPlus: 'For another country, add the country code starting with +. For example, +7 916 123 45 67.',
+        leadWhatsappCountryCode: 'Check the country code after +. For example, +7 916 123 45 67.',
         leadChooseService:   'What do you need?',
         leadDetailsSummary:  'Add details or a photo (optional)',
         leadMessageOptional: 'Briefly describe the task (optional)',
@@ -229,7 +256,7 @@ const i18n = {
 // Нужна, чтобы проверить, какой файл реально исполняется у посетителя:
 // в консоли `MASTERA_VERSION` отвечает сразу, без сверки размеров и дат.
 // Поднимается скриптом bump-version.py вместе с остальными местами.
-const MASTERA_VERSION = '519';
+const MASTERA_VERSION = '525';
 window.MASTERA_VERSION = MASTERA_VERSION;
 
 // Личный чат владельца сервиса: сюда ведут кнопки «Написать в Telegram»
@@ -620,20 +647,66 @@ function normalizeWhatsappPhone(value) {
     return '+' + digits.substring(0, 15);
 }
 
-// Проверка ДО отправки быстрой формы. Раньше поле type=tel с required
-// пропускало «abc»: браузер видел непустую строку, а normalizeWhatsappPhone
-// возвращал пустой контакт, и заявка уходила без связи. Местный грузинский
-// номер — ровно 9 цифр; международный — 10–15 цифр. Буквы и прочий мусор
-// запрещаем, а не вычищаем из них случайные цифры.
-function isValidWhatsAppContact(value) {
+// Причина отказа WhatsApp — одна функция для проверки и для текста под
+// полем. Местный: 9 цифр с кодом мобильного оператора. Иностранный: только
+// явный + / 00, 10–15 цифр, начинается не с нуля. Одинаковые цифры —
+// очевидная заглушка и для Грузии, и для иностранного номера.
+function whatsappIsRepeated(digits) {
+    return /^(\d)\1+$/.test(digits);
+}
+
+function whatsappValidationIssue(value) {
     const raw = String(value || '').trim();
-    if (!raw || !/^\+?[0-9\s().-]+$/.test(raw)) return false;
+    if (!raw) return 'empty';
+    if (!/^\+?[0-9\s().-]+$/.test(raw)) return 'format';
     let digits = raw.replace(/\D/g, '');
+    if (!digits) return 'incomplete_intl';
+    const international = raw.startsWith('+') || digits.startsWith('00');
+    if (digits.length >= PHONE_SUBSCRIBER_DIGITS && whatsappIsRepeated(digits)) return 'repeated';
     if (digits.indexOf('00') === 0) digits = digits.slice(2);
-    if (digits.length === PHONE_SUBSCRIBER_DIGITS) return true;
-    // Набранный с нуля местный грузинский номер: 0 + 9 цифр → +995 + 9 цифр.
-    if (digits.length === PHONE_SUBSCRIBER_DIGITS + 1 && digits.charAt(0) === '0') return true;
-    return digits.length >= 10 && digits.length <= 15;
+    if (!digits) return 'incomplete_intl';
+
+    // Грузинский местный ввод: только реальные коды мобильных операторов.
+    if (!international && digits.length === PHONE_SUBSCRIBER_DIGITS) {
+        if (whatsappIsRepeated(digits)) return 'repeated';
+        if (!VALID_OPERATOR_CODES.includes(digits.slice(0, 2))) return 'operator';
+        return '';
+    }
+    if (!international && digits.length === PHONE_SUBSCRIBER_DIGITS + 1
+            && digits.charAt(0) === '0') {
+        const subscriber = digits.slice(1);
+        if (whatsappIsRepeated(subscriber)) return 'repeated';
+        if (!VALID_OPERATOR_CODES.includes(subscriber.slice(0, 2))) return 'operator';
+        return '';
+    }
+
+    // Грузинский с кодом страны (в том числе без плюса, привычные 995…).
+    if (digits.startsWith('995') && (international || digits.length >= 10)) {
+        if (digits.length !== 12) {
+            return digits.length < 12 ? 'incomplete_995' : 'invalid';
+        }
+        const subscriber = digits.slice(3);
+        if (whatsappIsRepeated(subscriber)) return 'repeated';
+        if (!VALID_OPERATOR_CODES.includes(subscriber.slice(0, 2))) return 'operator';
+        return '';
+    }
+
+    if (international) {
+        if (digits.length < 10) return 'incomplete_intl';
+        if (digits.length > 15) return 'invalid';
+        if (digits.charAt(0) === '0') return 'country_code';
+        if (whatsappIsRepeated(digits)) return 'repeated';
+        return '';
+    }
+
+    if (digits.length < 9) return 'incomplete_local';
+    // Набрано 10–15 цифр без +: страну угадывать нельзя. Просим код явно.
+    if (digits.length >= 10 && digits.length <= 15) return 'add_plus';
+    return 'invalid';
+}
+
+function isValidWhatsAppContact(value) {
+    return whatsappValidationIssue(value) === '';
 }
 
 function normalizeGeorgianPhone(value) {
@@ -2040,6 +2113,7 @@ function initClientLeadFormLayout() {
         phoneInput.setAttribute('inputmode', 'tel');
     }
     if (whatsappInput) {
+        whatsappInput.type = 'tel';
         whatsappInput.setAttribute('autocomplete', 'tel');
         whatsappInput.setAttribute('inputmode', 'tel');
         whatsappInput.setAttribute('data-ru-placeholder', i18n.ru.leadWhatsappPlaceholder);
@@ -2107,6 +2181,18 @@ function initClientLeadFormLayout() {
     contactHint.id = 'leadContactHint';
     contactHint.textContent = t('leadContactHint');
 
+    // Одна спокойная строка под полем: пока ввод распознан — виден
+    // нормализованный номер, при ошибке — объяснение рядом с полем.
+    // В покое скрыта, чтобы не оставлять пустой зазор под WhatsApp.
+    const whatsappFeedback = document.createElement('p');
+    whatsappFeedback.className = 'lead-form__whatsapp-feedback';
+    whatsappFeedback.id = 'leadWhatsappFeedback';
+    whatsappFeedback.setAttribute('role', 'status');
+    whatsappFeedback.setAttribute('aria-live', 'polite');
+    whatsappFeedback.setAttribute('aria-atomic', 'true');
+    whatsappFeedback.dataset.state = 'idle';
+    if (whatsappInput) whatsappInput.insertAdjacentElement('afterend', whatsappFeedback);
+
     const nameLabel = addLabel(nameInput, t('a11yName'), true);
     const telegramLabel = addLabel(telegramInput, t('a11yTelegram'), true);
     const whatsappLabel = addLabel(whatsappInput, t('a11yWhatsapp'), true);
@@ -2159,6 +2245,8 @@ function initClientLeadFormLayout() {
         [telegramInput, whatsappInput].forEach(function (input) {
             input.classList.remove('is-contact-missing');
         });
+        clearLeadWhatsAppError(whatsappInput);
+        syncLeadWhatsAppFeedback(whatsappInput);
     }
     channelInputs.forEach(function (input) {
         input.addEventListener('change', function () {
@@ -2177,6 +2265,25 @@ function initClientLeadFormLayout() {
         if (!described.includes(contactHint.id)) described.push(contactHint.id);
         el.setAttribute('aria-describedby', described.join(' '));
     });
+    if (whatsappInput) {
+        const waDescribed = (whatsappInput.getAttribute('aria-describedby') || '')
+            .split(/\s+/).filter(Boolean);
+        if (!waDescribed.includes(whatsappFeedback.id)) waDescribed.push(whatsappFeedback.id);
+        whatsappInput.setAttribute('aria-describedby', waDescribed.join(' '));
+
+        whatsappInput.addEventListener('input', function () {
+            clearLeadWhatsAppError(whatsappInput);
+            syncLeadWhatsAppFeedback(whatsappInput);
+        });
+        // Мягко подсказываем после ухода из заполненного поля; пустое
+        // по-прежнему ловит только отправка и подсвечивает его красным.
+        whatsappInput.addEventListener('blur', function () {
+            if (!whatsappInput.hidden && whatsappInput.value.trim() &&
+                    !isValidWhatsAppContact(whatsappInput.value)) {
+                showLeadWhatsAppError(whatsappInput);
+            }
+        });
+    }
 
     // Согласие — тот же полный текст со ссылками, что в быстрой форме, но
     // без предотметки. Снимаем и атрибут, чтобы reset не вернул галочку.
@@ -2195,7 +2302,7 @@ function initClientLeadFormLayout() {
         districtOtherLabel, districtOther, messageLabel, messageInput,
         q('.field-hint--warn'), photoWrap, urgentLabel,
         contactTitle, contactHint, nameLabel, nameInput, channelSwitch,
-        whatsappLabel, whatsappInput, telegramLabel, telegramInput,
+        whatsappLabel, whatsappInput, whatsappFeedback, telegramLabel, telegramInput,
         phoneLabel, phoneInput, consentLabel, submitBtn
     ].filter(Boolean);
     const original = Array.from(form.children);
@@ -2262,7 +2369,7 @@ function initClientLeadFormLayout() {
     const minimalOrder = [
         serviceLabel, serviceSelect,
         contactTitle, contactHint, channelSwitch,
-        whatsappLabel, whatsappInput, telegramLabel, telegramInput,
+        whatsappLabel, whatsappInput, whatsappFeedback, telegramLabel, telegramInput,
         extra, consentLabel, submitBtn
     ].filter(Boolean);
     const remaining = Array.from(form.children).filter(function (node) {
@@ -2770,6 +2877,114 @@ function markContactFieldMissing(input) {
     });
 }
 
+// Живая строка под WhatsApp в основной форме: распознанный номер или
+// понятная причина, почему он не принят. Раньше ошибка была отдельным
+// системным alert() и не оставалась рядом с полем. Правила приёма те же.
+function formatWhatsAppPreview(value) {
+    const normalized = normalizeWhatsappPhone(value);
+    const georgian = /^\+995(\d{3})(\d{3})(\d{3})$/.exec(normalized);
+    if (georgian) return '+995 ' + georgian[1] + ' ' + georgian[2] + ' ' + georgian[3];
+    return normalized;
+}
+
+function syncLeadWhatsAppFeedback(input) {
+    const feedback = document.getElementById('leadWhatsappFeedback');
+    if (!input || !feedback) return;
+    if (input.hidden) {
+        if (feedback.dataset.state !== 'error') {
+            feedback.textContent = '';
+            feedback.dataset.state = 'idle';
+        }
+        return;
+    }
+    const raw = input.value.trim();
+    if (raw && isValidWhatsAppContact(raw)) {
+        feedback.dataset.state = 'ok';
+        feedback.textContent = t('leadWhatsappRecognized') + formatWhatsAppPreview(raw);
+    } else if (feedback.dataset.state !== 'error') {
+        feedback.textContent = '';
+        feedback.dataset.state = 'idle';
+    }
+}
+
+function whatsappDigitWord(n) {
+    if (currentLang === 'en') return n === 1 ? 'digit' : 'digits';
+    if (currentLang === 'ka') return 'ციფრი';
+    const ten = n % 10;
+    const hundred = n % 100;
+    if (ten === 1 && hundred !== 11) return 'цифра';
+    if (ten >= 2 && ten <= 4 && !(hundred >= 12 && hundred <= 14)) return 'цифры';
+    return 'цифр';
+}
+
+// Вариант D: короткая причина вместо общей лекции.
+// Местный номер: считаем 9 цифр абонента (ведущий 0 не входит).
+// Международный (+ или 00): минимум 10 цифр вместе с кодом страны.
+function whatsappValidationMessage(value) {
+    const issue = whatsappValidationIssue(value);
+    if (!issue) return '';
+    const src = String(value || '').trim();
+    const rawDigits = src.replace(/\D/g, '');
+    let digits = src.replace(/\D/g, '');
+    const international = src.startsWith('+') || digits.startsWith('00');
+    if (digits.indexOf('00') === 0) digits = digits.slice(2);
+
+    if (issue === 'repeated') {
+        // «000000000» тоже начинается с 00, но это не международный код:
+        // для числа из одних нулей без плюса показываем местную подсказку.
+        const foreignLooking = src.startsWith('+') || !whatsappIsRepeated(rawDigits);
+        return t(foreignLooking ? 'leadWhatsappRepeatedIntl' : 'leadWhatsappRepeated');
+    }
+    if (issue === 'operator') return t('leadWhatsappOperator');
+    if (issue === 'add_plus') return t('leadWhatsappAddPlus');
+    if (issue === 'country_code') return t('leadWhatsappCountryCode');
+
+    let key;
+    let left;
+    if (issue === 'incomplete_995') {
+        left = Math.max(0, 12 - digits.length);
+        key = 'leadWhatsappLeft995';
+    } else if (issue === 'incomplete_intl') {
+        left = Math.max(0, 10 - digits.length);
+        key = 'leadWhatsappLeftIntl';
+    } else if (issue === 'incomplete_local') {
+        const national = digits.startsWith('0') ? digits.slice(1) : digits;
+        left = Math.max(0, 9 - national.length);
+        key = 'leadWhatsappLeft';
+    } else {
+        return t('heroContactInvalid');
+    }
+    if (left <= 0) return t('heroContactInvalid');
+
+    let message = t(key)
+        .replace('{n}', String(left))
+        .replace('{word}', whatsappDigitWord(left));
+    if (currentLang === 'ru' && left === 1) {
+        message = message.replace(/^Осталось /, 'Осталась ');
+    }
+    return message;
+}
+
+function showLeadWhatsAppError(input) {
+    const feedback = document.getElementById('leadWhatsappFeedback');
+    if (!input || !feedback) return;
+    input.classList.add('is-whatsapp-invalid');
+    input.setAttribute('aria-invalid', 'true');
+    feedback.dataset.state = 'error';
+    feedback.textContent = whatsappValidationMessage(input.value);
+}
+
+function clearLeadWhatsAppError(input) {
+    if (!input) return;
+    input.classList.remove('is-whatsapp-invalid');
+    input.removeAttribute('aria-invalid');
+    const feedback = document.getElementById('leadWhatsappFeedback');
+    if (feedback && feedback.dataset.state === 'error') {
+        feedback.textContent = '';
+        feedback.dataset.state = 'idle';
+    }
+}
+
 function validateLeadForm(e) {
     const form          = e.target;
     const nameInput     = form.querySelector('input[name="name"]');
@@ -2798,7 +3013,10 @@ function validateLeadForm(e) {
 
     if (phoneInput && !phoneInput.disabled && !validatePhone(phoneInput)) return false;
     if (activeWhatsappValue && !isValidWhatsAppContact(activeWhatsappValue)) {
-        rejectWith('heroContactInvalid', 'lead_form');
+        // Не алерт: объяснение остаётся рядом с полем, введённый номер не
+        // стирается. Причина отказа в аналитике — прежняя.
+        trackFormReject('heroContactInvalid', 'lead_form');
+        showLeadWhatsAppError(whatsappInput);
         whatsappInput.focus();
         return false;
     }

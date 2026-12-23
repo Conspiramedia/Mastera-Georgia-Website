@@ -250,7 +250,7 @@ const i18n = {
 // Нужна, чтобы проверить, какой файл реально исполняется у посетителя:
 // в консоли `MASTERA_VERSION` отвечает сразу, без сверки размеров и дат.
 // Поднимается скриптом bump-version.py вместе с остальными местами.
-const MASTERA_VERSION = '527';
+const MASTERA_VERSION = '528';
 window.MASTERA_VERSION = MASTERA_VERSION;
 
 // Личный чат владельца сервиса: сюда ведут кнопки «Написать в Telegram»
@@ -2544,11 +2544,13 @@ function initClientLeadFormTracking() {
         try {
             // Telegram Bot — операционный канал. Успех формы показываем только
             // после подтверждённого принятия заявки ботом.
-            await sendLeadToBot(formData, pendingIdempotencyKey);
+            const botResult = await sendLeadToBot(formData, pendingIdempotencyKey);
             confirmLeadSubmission(guardKey);
 
-            if (typeof gtag === 'function') {
-                // Один подтверждённый ботом сабмит = одно событие lead_form.
+            if (typeof gtag === 'function' && !(botResult && botResult.duplicate)) {
+                // Одна НОВАЯ заявка, подтверждённая ботом = одно событие lead_form.
+                // Если сервер узнал дубль по контакту/ключу и вернул существующий
+                // order_id (duplicate:true), новую конверсию не отправляем.
                 // Общий generate_lead_client здесь больше не отправляем: он
                 // дублировал эту же заявку и завышал число конверсий.
                 // value: 3 — заполненная форма ближе к сделке, чем клик:
@@ -2819,7 +2821,7 @@ function initHeroQuickForm() {
         }).catch((err) => console.error('Formspree (быстрая заявка):', err));
 
         try {
-            await postBotJson(BOT_REQUEST_URL, {
+            const botResult = await postBotJson(BOT_REQUEST_URL, {
                 city:        botCityFromUrl(),
                 name:        '',
                 phone:       '',
@@ -2866,8 +2868,10 @@ function initHeroQuickForm() {
             });
             confirmLeadSubmission(guardKey);
 
-            if (typeof gtag === 'function') {
-                // Один подтверждённый ботом сабмит = одно событие. Своё имя
+            if (typeof gtag === 'function' && !(botResult && botResult.duplicate)) {
+                // Одна НОВАЯ заявка, подтверждённая ботом = одно событие.
+                // duplicate:true означает, что заявка уже была создана ранее:
+                // не увеличиваем ею повторно lead_form_hero. Своё имя
                 // отделяет быструю форму от основной; общий generate_lead_client
                 // здесь не дублируем, иначе один лид считался бы дважды.
                 var heroParams = {

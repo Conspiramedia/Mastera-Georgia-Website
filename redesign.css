@@ -6012,11 +6012,13 @@ a.price-preview:hover .price-preview__value::after {
     display: flex;
 }
 
-/* Затемнение и блюр — штатная подложка диалога. */
+/* Затемнение и блюр — подложка диалога. Она чуть светлее прежней,
+   чтобы за стеклянной карточкой угадывался сайт, но текст оставался
+   контрастным. */
 .lead-modal::backdrop {
-    background: rgba(4, 16, 39, 0.55);
-    backdrop-filter: blur(6px);
-    -webkit-backdrop-filter: blur(6px);
+    background: rgba(4, 16, 39, 0.42);
+    backdrop-filter: blur(5px) saturate(120%);
+    -webkit-backdrop-filter: blur(5px) saturate(120%);
 }
 
 .lead-modal__window {
@@ -6040,31 +6042,43 @@ a.price-preview:hover .price-preview__value::after {
     flex-direction: column;
     padding: 34px 34px 30px;
     border-radius: var(--radius-lg);
-    background: var(--white);
+    /* Лёгкое стекло: сайт просвечивает, но фон карточки остаётся
+       достаточно светлым для тёмного текста. */
+    background: rgba(255, 255, 255, 0.90);
+    -webkit-backdrop-filter: blur(18px) saturate(140%);
+    backdrop-filter: blur(18px) saturate(140%);
+    border: 1px solid rgba(255, 255, 255, 0.62);
     box-shadow: var(--shadow-lg);
 }
 
-/* Шапка — отдельная строка сетки окна, а не абсолютный слой над
-   текстом. Крестик больше не может уехать при прокрутке и не
-   требует искусственного отступа у заголовка; длинная грузинская
-   строка просто переносится в своей колонке. */
+/* Шапка окна — тот же логотип, что в шапке сайта: знак, Mastera.ge
+   и подпись «Сервис для дома». Крестик — обычный элемент строки с
+   названием: он не выходит за её пределы и одинаково ловит клик и
+   касание на всех ширинах. */
 .lead-modal__head {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 16px;
     flex: 0 0 auto;
     margin-bottom: 0.8rem;
 }
 
-.lead-modal__heading {
+.lead-modal__logo {
+    width: 100%;
+    flex: 1 1 auto;
+    align-items: center;
+    color: var(--ink);
+}
+
+.lead-modal__logo .logo__text {
+    flex: 1 1 auto;
     min-width: 0;
 }
 
-.lead-modal__head .section-head__eyebrow {
-    margin: 0 0 0.4rem;
-    line-height: 1.3;
-    flex-wrap: wrap;
+.lead-modal__brand-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+    min-height: 48px;
 }
 
 .lead-modal__close {
@@ -6118,23 +6132,23 @@ a.price-preview:hover .price-preview__value::after {
 /* Прокручивается только тело под неподвижной шапкой. min-height:0
    обязателен — без него flex-элемент не сжимается ниже содержимого
    и overflow не включается. Симметричные 4px — под focus-ring полей.
-   both-edges держит полосу прокрутки с двух сторон: иначе на
-   десктопе она съедает 15px справа, и вся форма с кнопкой съезжает
-   влево от центра окна на половину этой ширины. */
+   Визуальную полосу прокрутки прячем: в узкой стеклянной карточке
+   она прилипала к полям. Колесо, трекпад и свайп продолжают работать. */
 .lead-modal__scroll {
     padding-inline: 4px;
-    scrollbar-gutter: stable both-edges;
     flex: 1 1 auto;
     min-height: 0;
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
     overscroll-behavior: contain;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
 }
 
-.lead-modal__title {
-    margin: 0;
-    font-size: 1.85rem;
-    line-height: 1.16;
+.lead-modal__scroll::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
 }
 
 .lead-modal__lead {
@@ -6235,40 +6249,44 @@ a.price-preview:hover .price-preview__value::after {
 
 @media (max-width: 768px) {
     .lead-modal {
-        padding: 0;
-        /* Прокрутка контейнера здесь не нужна и вредна: окно и так
-           по высоте экрана, а лишний слой прокрутки на телефоне
-           перехватывал бы жест у формы. Флекс и прокрутка
-           содержимого заданы в базовых правилах выше. */
+        /* Короткая форма помещается в карточку с воздухом по краям.
+           Безопасные зоны выреза/жестов учитываем в отступах родителя,
+           чтобы окно не касалось системных полос на телефоне. */
+        padding: max(12px, env(safe-area-inset-top))
+                 max(12px, env(safe-area-inset-right))
+                 max(12px, env(safe-area-inset-bottom))
+                 max(12px, env(safe-area-inset-left));
         overflow: hidden;
     }
 
     .lead-modal__window {
         max-width: none;
-        /* Ровно экран, без отступов родителя (на телефоне их нет).
-           dvh учитывает адресную строку Safari: 100vh в ней равен
-           экрану БЕЗ строки, и низ формы уходил под неё. Первое
-           правило — запасное для браузеров без dvh. */
-        max-height: 100vh;
-        max-height: 100dvh;
-        height: 100vh;
-        height: 100dvh;
-        /* На телефоне окно занимает экран целиком: скругления по
-           краям дали бы полоски фона, а не «карточку». */
-        border-radius: 0;
-        /* Вырез и полоска жестов не должны съедать крестик или
-           последнюю строку формы. */
-        padding: calc(22px + env(safe-area-inset-top)) max(18px, env(safe-area-inset-right))
-                 calc(30px + env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left));
+        /* Высота — по содержимому, а не на весь экран. Если раскрыть
+           детали и контента станет больше, .lead-modal__scroll внутри
+           прокрутится в пределах карточки. */
+        max-height: 100%;
+        height: auto;
+        border-radius: 24px;
+        padding: 22px 20px 24px;
     }
 
     .lead-modal__head {
-        gap: 12px;
-        margin-bottom: 0.65rem;
+        margin-bottom: 0.7rem;
     }
 
-    .lead-modal__title {
-        font-size: 1.45rem;
+    .lead-modal__close {
+        width: 40px;
+        height: 40px;
+        border-radius: 12px;
+    }
+
+    .lead-modal__close svg {
+        width: 18px;
+        height: 18px;
+    }
+
+    .lead-modal__brand-row {
+        min-height: 40px;
     }
 
     /* Во всю ширину: на узком экране кнопка по содержимому
@@ -7695,38 +7713,8 @@ html[lang="ka"] .final-cta__actions .button {
     .exit-offer__title { font-size: 1.28rem; }
 }
 
-/* ============================================
-   ОКНО «НУЖЕН МЕССЕНДЖЕР» (.contact-required)
-   ============================================
-   Переиспользует каркас .exit-offer: подложку, карточку и крестик.
-   Своего здесь только то, что отличается — одна кнопка вместо двух
-   ссылок в мессенджеры и подсветка незаполненных полей. */
-
-.contact-required .exit-offer__actions {
-    /* У окна одна кнопка, а не две ссылки: растягивать её на всю
-       ширину незачем, иначе она читается как основное действие формы. */
-    justify-content: center;
-}
-
-.contact-required__hint {
-    margin-top: 14px;
-    font-weight: 600;
-    color: #0b1f44;
-}
-
-.contact-required__btn {
-    min-width: 180px;
-    background: #2f6fed;
-}
-
-@media (hover: hover) and (pointer: fine) {
-.contact-required__btn:hover {
-    background: #2560d8;
-}
-}
-
-/* Подсветка полей, из-за которых окно появилось. Снимается по вводу —
-   см. showContactRequiredModal в script.js. */
+/* Красная рамка активного поля с пустым мессенджером. Снимается по вводу —
+   см. markContactFieldMissing в script.js. */
 .form-control.is-contact-missing {
     border-color: #e0574a;
     background: #fff6f5;
@@ -7744,4 +7732,124 @@ html[lang="ka"] .final-cta__actions .button {
     .form-control {
         font-size: 16px;
     }
+}
+
+/* ── Основная боевая форма: короткий однoэкранный вариант ───────────
+   Только #clientLeadForm получает .lead-form--minimal в script.js.
+   Рекламные /order/ и быстрая hero-форма этот класс не получают. */
+.lead-form--minimal {
+    display: flex;
+    flex-direction: column;
+}
+
+.lead-form--minimal .lead-form__group-title {
+    margin: 0 0 0.55rem;
+    padding-top: 0;
+    border-top: 0;
+    font-size: 0.98rem;
+}
+
+.lead-form--minimal .lead-form__group-note {
+    margin-bottom: 0.7rem;
+}
+
+/* На общей странице остаётся один короткий выбор услуги. */
+.lead-form--minimal select[name="service"] {
+    margin-bottom: 0;
+}
+
+.lead-form--minimal select[name="service"] + .lead-form__group-title {
+    margin-top: 1.1rem;
+}
+
+.lead-form--minimal .lead-form__channels {
+    margin-bottom: 0.7rem;
+}
+
+.lead-form--minimal > .form-control {
+    margin-bottom: 0.35rem;
+}
+
+.lead-form--minimal .lead-form__extra {
+    margin: 0 0 0.25rem;
+}
+
+.lead-form--minimal .lead-form__extra > summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 48px;
+    padding: 8px 0 4px;
+    color: var(--blue-700);
+    font-size: 0.9rem;
+    font-weight: 700;
+    line-height: 1.35;
+    cursor: pointer;
+    list-style: none;
+}
+
+.lead-form--minimal .lead-form__extra > summary::-webkit-details-marker {
+    display: none;
+}
+
+.lead-form--minimal .lead-form__extra > summary::after {
+    content: "+";
+    display: grid;
+    place-items: center;
+    flex: 0 0 auto;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--blue-100);
+    color: var(--blue-700);
+    font-size: 1.2rem;
+    line-height: 1;
+}
+
+.lead-form--minimal .lead-form__extra[open] > summary::after {
+    content: "−";
+}
+
+.lead-form--minimal .lead-form__extra > summary:focus-visible {
+    outline: 3px solid var(--blue-500);
+    outline-offset: 2px;
+    border-radius: 8px;
+}
+
+.lead-form--minimal .lead-form__extra[open] {
+    padding-bottom: 0.15rem;
+}
+
+.lead-form--minimal .lead-form__extra > .lead-form__label {
+    margin-top: 0.65rem;
+}
+
+.lead-form--minimal .lead-form__extra > textarea.form-control {
+    min-height: 68px;
+    margin-bottom: 0.45rem;
+    resize: vertical;
+}
+
+.lead-form--minimal .lead-form__extra .lead-photo-wrap {
+    margin-bottom: 0.55rem;
+}
+
+.lead-form--minimal .lead-form__extra .lead-urgent-label {
+    margin-bottom: 0.2rem;
+    padding-top: 4px;
+}
+
+.lead-form--minimal .lead-form__consent {
+    margin-bottom: 0.1rem;
+}
+
+/* На полупрозрачном стекле синий --blue-600 теряет контраст. Для ссылок
+   согласия берём более тёмный фирменный --blue-700. */
+.lead-form--minimal .lead-form__consent a {
+    color: var(--blue-700);
+}
+
+.lead-form--minimal .lead-form__submit {
+    margin-top: 0.35rem;
 }

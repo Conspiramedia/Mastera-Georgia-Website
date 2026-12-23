@@ -305,16 +305,8 @@
         callMaster: { ru: 'Оставить заявку', en: 'Leave a request', ge: 'განაცხადის დატოვება' },
 
         /* ── Модальное окно заявки ───────────────────────────── */
-        leadEyebrow: { ru: 'Заявка в Mastera Georgia',
-                       en: 'Request to Mastera Georgia',
-                       ge: 'განაცხადი Mastera Georgia-ში' },
-        leadTitle:   { ru: 'Расскажите, что случилось',
-                       en: 'Tell us what happened',
-                       ge: 'მოგვიყევით, რა მოხდა' },
-        leadLead:    { ru: 'Ответим в течение часа в рабочее время. Уточним детали, согласуем цену и останемся на связи. Оплата — после выполнения работы.',
-                       en: 'We reply within an hour during working hours. We will clarify the details, agree the price and stay in touch. You pay after the work is completed.',
-                       ge: 'ვუპასუხებთ ერთ საათში სამუშაო დროს. დავაზუსტებთ დეტალებს, შევათანხმებთ ფასს და დავრჩებით კავშირზე. გადახდა — სამუშაოს დასრულების შემდეგ.' },
-        leadCity:    { ru: 'Город обслуживания', en: 'Service city', ge: 'მომსახურების ქალაქი' },
+        leadLogoSub: { ru: 'Сервис для дома', en: 'Home services',
+                       ge: 'სერვისი სახლისთვის' },
 
         /* ── Блок предварительной оценки ─────────────────────── */
         estTitle:    { ru: 'Нужна предварительная оценка?',
@@ -352,9 +344,9 @@
         leadCardTitle: { ru: 'Оставьте заявку',
                          en: 'Leave a request',
                          ge: 'დატოვეთ განაცხადი' },
-        leadCardText:  { ru: 'Опишите задачу и укажите Telegram или WhatsApp. Диспетчер уточнит детали и поможет согласовать цену.',
-                         en: 'Describe the task and add Telegram or WhatsApp. Our dispatcher will clarify the details and help agree the price.',
-                         ge: 'აღწერეთ ამოცანა და მიუთითეთ Telegram ან WhatsApp. დისპეტჩერი დაგიკავშირდებათ, დააზუსტებს დეტალებს და ფასის შეთანხმებაში დაგეხმარებათ.' },
+        leadCardText:  { ru: 'Оставьте номер — мастер напишет в WhatsApp или Telegram, уточнит задачу и назовёт цену.',
+                         en: 'Leave your number — the specialist will message you on WhatsApp or Telegram, confirm the task and name the price.',
+                         ge: 'დატოვეთ ნომერი — ოსტატი მოგწერთ WhatsApp-ში ან Telegram-ში, დააზუსტებს ამოცანას და დაასახელებს ფასს.' },
         leadCardNote:  { ru: 'Подбор мастера бесплатный · оплата после выполнения работ',
                          en: 'Free specialist matching · pay after the work is done',
                          ge: 'ოსტატის შერჩევა უფასოა · გადახდა — სამუშაოს დასრულების შემდეგ' },
@@ -1530,46 +1522,26 @@
         modal.className = 'lead-modal';
         modal.id = 'clientLeadFormModal';
         modal.setAttribute('aria-labelledby', 'leadModalTitle');
-        modal.setAttribute('aria-describedby', 'leadModalLead');
-
-        var cityNow = currentCity();
 
         modal.innerHTML =
             '<div class="lead-modal__window">' +
               '<div class="lead-modal__head">' +
-                '<div class="lead-modal__heading">' +
-                  '<div class="section-head__eyebrow">' + t('leadEyebrow') + '</div>' +
-                  '<h2 class="lead-modal__title" id="leadModalTitle">' + t('leadTitle') + '</h2>' +
+                '<div class="logo lead-modal__logo" id="leadModalTitle">' +
+                  '<span class="logo__mark">' + svg('tool') + '</span>' +
+                  '<span class="logo__text">' +
+                    '<span class="lead-modal__brand-row">' +
+                      '<span class="logo__name">Mastera<span class="logo__geo">.ge</span></span>' +
+                      '<button type="button" class="lead-modal__close" aria-label="' + t('close') + '">' +
+                        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" ' +
+                        'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+                        '<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>' +
+                      '</button>' +
+                    '</span>' +
+                    '<span class="logo__sub">' + t('leadLogoSub') + '</span>' +
+                  '</span>' +
                 '</div>' +
-                '<button type="button" class="lead-modal__close" aria-label="' + t('close') + '">' +
-                  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" ' +
-                  'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
-                  '<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>' +
-                '</button>' +
               '</div>' +
               '<div class="lead-modal__scroll">' +
-                '<p class="lead-modal__lead" id="leadModalLead">' + t('leadLead') + '</p>' +
-                /* Город показываем всегда, даже когда он уже выбран:
-                   человек должен видеть, куда поедет мастер. Кнопка
-                   открывает ту же модалку городов, что и в шапке —
-                   выбор города это переход на другую страницу, и
-                   второго механизма для него заводить нельзя. */
-                '<div class="lead-modal__city">' +
-                  '<span class="lead-modal__city-label">' + t('leadCity') + '</span>' +
-                  /* ⚠️ Подписи «Сменить» здесь нет намеренно. Поле
-                     выглядит и ведёт себя как список рядом, а у
-                     списка шеврон справа и так означает «можно
-                     выбрать другое» — слово только дублировало
-                     смысл и утяжеляло строку. */
-                  '<button type="button" class="lead-modal__city-btn" data-open-city>' +
-                    svg('pin') +
-                    '<span>' + (cityNow.name[LANG] || cityNow.name.ru) + '</span>' +
-                    '<svg class="lead-modal__city-chev" viewBox="0 0 24 24" fill="none" ' +
-                    'stroke="currentColor" stroke-width="2.2" stroke-linecap="round" ' +
-                    'stroke-linejoin="round" aria-hidden="true">' +
-                    '<polyline points="6 9 12 15 18 9"/></svg>' +
-                  '</button>' +
-                '</div>' +
                 '<div class="lead-modal__slot"></div>' +
               '</div>' +
             '</div>';

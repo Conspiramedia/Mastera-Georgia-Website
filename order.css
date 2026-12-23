@@ -91,7 +91,7 @@ body.order-page{margin:0;min-height:100vh;background:radial-gradient(900px 500px
 .btn--large{padding:16px 28px;font-size:1.02rem}
 .wizard-nav .btn--large{margin-left:auto;margin-right:auto}
 .btn:active{transform:translateY(1px)}
-.btn--primary{margin-left:auto;background:var(--oo-blue);color:#fff;box-shadow:0 8px 18px rgba(36,99,212,.23)}
+.btn--primary{margin-left:auto;background:var(--oo-blue);color:#fff;box-shadow:var(--shadow-btn)}
 @media (hover: hover) and (pointer: fine) {
 .btn--primary:hover{background:var(--oo-blue-dark)}
 }

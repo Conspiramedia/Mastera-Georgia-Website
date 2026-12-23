@@ -1529,17 +1529,15 @@
                 '<div class="logo lead-modal__logo" id="leadModalTitle">' +
                   '<span class="logo__mark">' + svg('tool') + '</span>' +
                   '<span class="logo__text">' +
-                    '<span class="lead-modal__brand-row">' +
-                      '<span class="logo__name">Mastera<span class="logo__geo">.ge</span></span>' +
-                      '<button type="button" class="lead-modal__close" aria-label="' + t('close') + '">' +
-                        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" ' +
-                        'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
-                        '<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>' +
-                      '</button>' +
-                    '</span>' +
+                    '<span class="logo__name">Mastera<span class="logo__geo">.ge</span></span>' +
                     '<span class="logo__sub">' + t('leadLogoSub') + '</span>' +
                   '</span>' +
                 '</div>' +
+                '<button type="button" class="lead-modal__close" aria-label="' + t('close') + '">' +
+                  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" ' +
+                  'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+                  '<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>' +
+                '</button>' +
               '</div>' +
               '<div class="lead-modal__scroll">' +
                 '<div class="lead-modal__slot"></div>' +
@@ -1587,6 +1585,18 @@
             // а не полю ввода): на телефоне клавиатура не выскакивает
             // за секунду до того, как человек прочитал заголовок.
             modal.showModal();
+            // При открытии мышью/касанием Chrome всё равно считает
+            // автофокус «клавиатурным» и сразу рисует синее кольцо.
+            // Помечаем такой способ открытия и прячем кольцо до первого
+            // Tab; при открытии с клавиатуры (detail===0) не прячем.
+            if (!e || e.detail > 0) {
+                modal.classList.add('lead-modal--pointer-open');
+                modal.addEventListener('keydown', function clearPointerRing(ev) {
+                    if (ev.key !== 'Tab') return;
+                    modal.classList.remove('lead-modal--pointer-open');
+                    modal.removeEventListener('keydown', clearPointerRing);
+                });
+            }
             isOpen = true;
             lockScroll();
             // Новый сеанс начинается с шапки. Ставить scrollTop ДО

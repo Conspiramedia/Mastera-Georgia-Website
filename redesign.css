@@ -78,6 +78,11 @@
     --shadow-sm: 0 8px 24px rgba(11, 31, 68, 0.08);
     --shadow-md: 0 18px 50px rgba(9, 29, 66, 0.13);
     --shadow-lg: 0 32px 90px rgba(3, 17, 43, 0.2);
+    /* Кнопки: короткая тень меньше радиуса скругления — повторяет
+       контур кнопки и не расползается вокруг неё прямоугольной
+       подложкой. Только для кнопок и их панели, не для карточек. */
+    --shadow-btn: 0 3px 6px rgba(4, 16, 39, 0.2);
+    --shadow-btn-hover: 0 5px 10px rgba(4, 16, 39, 0.22);
 
     /* ── Геометрия ───────────────────────────────────────────
        Скругления крупные: 14px — мелкие элементы (кнопки,
@@ -1120,7 +1125,7 @@ p {
 .button--primary {
     background: var(--blue-700);
     color: var(--white);
-    box-shadow: 0 10px 26px rgba(31, 98, 210, 0.28);
+    box-shadow: var(--shadow-btn);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -1135,7 +1140,7 @@ p {
     /* Подъём на 2px вместо смены цвета: на синем изменение
        оттенка почти не читается, а движение заметно сразу. */
     transform: translateY(-2px);
-    box-shadow: 0 14px 32px rgba(31, 98, 210, 0.35);
+    box-shadow: var(--shadow-btn-hover);
 }
 }
 
@@ -1143,7 +1148,7 @@ p {
 .button--ghost {
     background: rgba(255, 255, 255, 0.82);
     color: var(--ink);
-    box-shadow: var(--shadow-sm);
+    box-shadow: var(--shadow-btn);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -2724,7 +2729,7 @@ body.modal-open {
     font-weight: 760;
     letter-spacing: normal;
     cursor: pointer;
-    box-shadow: 0 7px 20px rgba(25, 96, 210, 0.3);
+    box-shadow: var(--shadow-btn);
     transition: transform 0.2s var(--ease), box-shadow 0.2s var(--ease),
                 background-color 0.2s var(--ease);
 }
@@ -2740,7 +2745,7 @@ body.modal-open {
     background: #1b57bb;
     color: var(--white);
     transform: translateY(-2px);
-    box-shadow: 0 12px 28px rgba(25, 96, 210, 0.38);
+    box-shadow: var(--shadow-btn-hover);
 }
 }
 
@@ -5818,7 +5823,7 @@ a.price-preview:hover .price-preview__value::after {
        тот же вид, что и на мобильной версии. */
     overflow: hidden;
     border-radius: var(--radius-sm);
-    box-shadow: 0 6px 20px rgba(4, 16, 39, 0.3);
+    box-shadow: var(--shadow-btn);
 }
 
 /* Точка отсчёта для затемняющей накладки ::after. */
@@ -5947,7 +5952,7 @@ a.price-preview:hover .price-preview__value::after {
         gap: 0;
         overflow: hidden;
         border-radius: var(--radius-sm);
-        box-shadow: 0 6px 20px rgba(4, 16, 39, 0.3);
+        box-shadow: var(--shadow-btn);
     }
 
     /* Отступ под панель. Класс вешает JS при её вставке.
@@ -6052,10 +6057,15 @@ a.price-preview:hover .price-preview__value::after {
 }
 
 /* Шапка окна — тот же логотип, что в шапке сайта: знак, Mastera.ge
-   и подпись «Сервис для дома». Крестик — обычный элемент строки с
-   названием: он не выходит за её пределы и одинаково ловит клик и
-   касание на всех ширинах. */
+   и подпись «Сервис для дома». Логотип (значок + обе строки) и крестик —
+   две колонки одной grid-строки, поэтому автоматически сидят на общей
+   горизонтальной оси, а крестик не выходит за пределы своей области. */
 .lead-modal__head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 12px;
+    min-height: 48px;
     flex: 0 0 auto;
     margin-bottom: 0.8rem;
 }
@@ -6070,15 +6080,6 @@ a.price-preview:hover .price-preview__value::after {
 .lead-modal__logo .logo__text {
     flex: 1 1 auto;
     min-width: 0;
-}
-
-.lead-modal__brand-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    width: 100%;
-    min-height: 48px;
 }
 
 .lead-modal__close {
@@ -6114,6 +6115,15 @@ a.price-preview:hover .price-preview__value::after {
     background: var(--blue-100);
     color: var(--blue-700);
     box-shadow: inset 0 0 0 3px var(--blue-500);
+}
+
+/* При открытии мышью/касанием фокус на крестике появляется автоматически,
+   а Chrome ошибочно показывает его как клавиатурный. До первого Tab не
+   рисуем синее кольцо; у клавиатурного пользователя кольцо остаётся. */
+.lead-modal--pointer-open .lead-modal__close:focus-visible {
+    background: var(--soft);
+    color: var(--muted);
+    box-shadow: none;
 }
 
 /* В режиме высокой контрастности системное кольцо важнее тени. */
@@ -6271,22 +6281,19 @@ a.price-preview:hover .price-preview__value::after {
     }
 
     .lead-modal__head {
+        min-height: 38px;
         margin-bottom: 0.7rem;
     }
 
     .lead-modal__close {
-        width: 40px;
-        height: 40px;
-        border-radius: 12px;
+        width: 38px;
+        height: 38px;
+        border-radius: 13px;
     }
 
     .lead-modal__close svg {
         width: 18px;
         height: 18px;
-    }
-
-    .lead-modal__brand-row {
-        min-height: 40px;
     }
 
     /* Во всю ширину: на узком экране кнопка по содержимому
@@ -6693,16 +6700,15 @@ a.price-preview:hover .price-preview__value::after {
 }
 
 /* ── «Позвонить» — главное действие блока, поэтому парящая:
-      белый фон и крупная тень поднимают её над мягкой подложкой
+      белый фон и короткая тень поднимают её над мягкой подложкой
       карточки. Рядом Telegram спокойной кнопкой-призраком: два
       одинаково ярких действия спорили бы друг с другом. */
 .faq-cta__call {
     background: var(--white);
     color: var(--ink);
-    /* Тень крупнее, чем у карточек (--shadow-sm): кнопка лежит
-       НА подложке, и при одинаковой тени казалась бы вровень
-       с ней, а не над. */
-    box-shadow: var(--shadow-md);
+    /* Как у остальных парящих кнопок: короткая тень по контуру
+       вместо широкого облака, которое читалось подложкой. */
+    box-shadow: var(--shadow-btn);
     transition: transform 0.15s var(--ease), box-shadow 0.15s var(--ease);
 }
 
@@ -6713,7 +6719,7 @@ a.price-preview:hover .price-preview__value::after {
        ⚠️ Сдвиг только по hover: постоянный translateY сместил бы
        её относительно соседней кнопки, и строка встала бы криво. */
     transform: translateY(-2px);
-    box-shadow: var(--shadow-lg);
+    box-shadow: var(--shadow-btn-hover);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -6724,7 +6730,7 @@ a.price-preview:hover .price-preview__value::after {
        ⚠️ Сдвиг только по hover: постоянный translateY сместил бы
        её относительно соседней кнопки, и строка встала бы криво. */
     transform: translateY(-2px);
-    box-shadow: var(--shadow-lg);
+    box-shadow: var(--shadow-btn-hover);
 }
 }
 
@@ -6851,7 +6857,7 @@ a.price-preview:hover .price-preview__value::after {
     font-weight: 760;
     white-space: nowrap;
     cursor: pointer;
-    box-shadow: 0 10px 26px rgba(31, 98, 210, 0.28);
+    box-shadow: var(--shadow-btn);
     transition: background-color 0.2s var(--ease), transform 0.2s var(--ease),
                 box-shadow 0.2s var(--ease);
 }
@@ -6863,7 +6869,7 @@ a.price-preview:hover .price-preview__value::after {
        есть наведение ухудшало читаемость против 5.62:1 в покое. */
     background: #1b57bb;
     transform: translateY(-2px);
-    box-shadow: 0 14px 32px rgba(31, 98, 210, 0.35);
+    box-shadow: var(--shadow-btn-hover);
 }
 }
 
@@ -6970,7 +6976,7 @@ html[lang="ka"] .final-cta__actions .button {
     background: var(--white);
     color: var(--navy-900);
     transform: translateY(-2px);
-    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.28);
+    box-shadow: var(--shadow-btn-hover);
 }
 }
 
@@ -7694,12 +7700,12 @@ html[lang="ka"] .final-cta__actions .button {
 
 .exit-offer__btn--whatsapp {
     background: #25d366;
-    box-shadow: 0 8px 22px rgba(37, 211, 102, 0.34);
+    box-shadow: var(--shadow-btn);
 }
 
 .exit-offer__btn--telegram {
     background: #2aabee;
-    box-shadow: 0 8px 22px rgba(42, 171, 238, 0.34);
+    box-shadow: var(--shadow-btn);
 }
 
 .exit-offer__note {

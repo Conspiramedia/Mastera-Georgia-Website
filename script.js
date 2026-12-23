@@ -250,7 +250,7 @@ const i18n = {
 // Нужна, чтобы проверить, какой файл реально исполняется у посетителя:
 // в консоли `MASTERA_VERSION` отвечает сразу, без сверки размеров и дат.
 // Поднимается скриптом bump-version.py вместе с остальными местами.
-const MASTERA_VERSION = '528';
+const MASTERA_VERSION = '529';
 window.MASTERA_VERSION = MASTERA_VERSION;
 
 // Личный чат владельца сервиса: сюда ведут кнопки «Написать в Telegram»
@@ -414,16 +414,19 @@ function initSmoothScroll() {
 
             /* Кнопки-призывы на #lead открывают окно заявки
                (делегированный обработчик в redesign.js). Слушатель
-               здесь висит на самом элементе и срабатывает первым,
-               поэтому без этого выхода страница успевала бы уехать
-               вниз, а окно открылось бы поверх прокрученной страницы.
-               Раньше подвал и оглавление оставляли обычную прокрутку;
-               теперь форма живёт только в нативном <dialog>, и любая
-               такая ссылка должна открывать его. Класс ставит
-               buildLeadModal после переноса формы — до него якорь
-               по умолчанию ведёт к ещё лежащей в секции форме. */
-            if (href === '#lead' &&
-                document.documentElement.classList.contains('lead-dialog-ready')) return;
+               здесь висит на самом элементе и срабатывает первым.
+               Пока окно ещё собирается (window.load), якорь нельзя
+               отпускать: иначе браузер или плавная прокрутка уведут
+               человека к нижней секции. Запоминаем нажатие — modal
+               откроется в конце buildLeadModal. После готовности
+               выходим без preventDefault: клик обработает redesign.js. */
+            if (href === '#lead') {
+                e.preventDefault();
+                if (!document.documentElement.classList.contains('lead-dialog-ready')) {
+                    window.__leadOpenPending = true;
+                }
+                return;
+            }
 
             e.preventDefault();
             const target = document.querySelector(href);

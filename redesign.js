@@ -1729,10 +1729,18 @@
         // но форма теперь в диалоге. Открываем его и убираем якорь
         // из адресной строки, чтобы возврат «Назад» не открывал окно
         // повторно уже после закрытия.
-        if (location.hash === '#lead') {
-            try {
-                history.replaceState(null, '', location.pathname + location.search);
-            } catch (err) { /* file:// и строгие политики — не критично */ }
+        // Клик по кнопке #lead мог случиться до готовности окна: ранний
+        // обработчик отменил прыжок к нижней секции и поставил флаг.
+        // Открываем отложенный запрос; прямой переход /...#lead работает
+        // как раньше, но без оставшегося якоря в адресной строке.
+        var leadOpenPending = window.__leadOpenPending === true;
+        window.__leadOpenPending = false;
+        if (leadOpenPending || location.hash === '#lead') {
+            if (location.hash === '#lead') {
+                try {
+                    history.replaceState(null, '', location.pathname + location.search);
+                } catch (err) { /* file:// и строгие политики — не критично */ }
+            }
             open();
         }
     }

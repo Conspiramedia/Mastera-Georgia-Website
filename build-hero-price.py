@@ -11,9 +11,9 @@ SVG = ('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width=
        '<line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>')
 
 CARD = {
-    'ru': ('Мастер на час', 'от 40 ₾', 'Примерная цена · все услуги'),
-    'en': ('Handyman', 'from 40 ₾', 'Sample price · all services'),
-    'ka': ('ოსტატი საათით', '40 ₾-დან', 'სავარაუდო ფასი · ყველა სერვისი'),
+    'ru': ('Мастер на час', 'от 90 ₾', 'Примерная цена · все услуги'),
+    'en': ('Handyman', 'from 90 ₾', 'Sample price · all services'),
+    'ka': ('ოსტატი საათით', '90 ₾-დან', 'სავარაუდო ფასი · ყველა სერვისი'),
 }
 
 
